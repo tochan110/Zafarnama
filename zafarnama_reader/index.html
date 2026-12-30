@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Zafarnama</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:wght@600&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Tiro+Gurmukhi&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shab.css">
+</head>
+<body>
+<nav id="nav"><a href="index.html" class="on">Study</a><a href="poetics.html">Poetic Analysis</a><a href="sources.html">Sources</a></nav>
+<div id="app">
+
+  <div class="col" id="left">
+    <div class="panel" id="search-panel">
+      <div class="ptitle">Search</div>
+      <div class="search-box"><input id="stanza-search" type="search" autocomplete="off" spellcheck="false" aria-label="Search the text and translations" placeholder="Search text and translations"></div>
+      <div class="search-results" id="search-results"></div>
+      <div class="sr-only" id="search-status" role="status" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="word">
+      <div class="ptitle">Dictionary</div>
+      <div class="scroll">
+        <div class="content" id="word-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="prev"></div>
+
+  <div class="col" id="center">
+    <div id="text"></div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="next"></div>
+
+  <div class="col" id="right">
+    <div class="panel">
+      <div class="ptitle">Notes</div>
+      <div class="scroll">
+        <div class="content" id="notes"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<dialog class="settings-dialog" id="text-settings-dialog" aria-labelledby="text-settings-title">
+  <div class="dialog-head"><h2 id="text-settings-title">Main text</h2><button class="dialog-close" type="button" aria-label="Close main text settings">×</button></div>
+  <div id="text-settings"></div>
+</dialog>
+<dialog class="settings-dialog" id="translation-settings-dialog" aria-labelledby="translation-settings-title">
+  <div class="dialog-head"><h2 id="translation-settings-title">Translations</h2><button class="dialog-close" type="button" aria-label="Close translation settings">×</button></div>
+  <div id="translation-settings"></div>
+</dialog>
+
+<script src="data/sources.js"></script>
+<script src="data/study.js"></script>
+<script src="data/versions.js"></script>
+<script src="js/common.js"></script>
+<script src="js/study.js"></script>
+<script src="js/edit.js"></script>
+<script src="js/search.js"></script>
+</body>
+</html>

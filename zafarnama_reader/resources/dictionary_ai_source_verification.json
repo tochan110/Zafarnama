@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "audited_on": "2026-11-30",
+  "scope": {
+    "dictionary_file": "data/study.js",
+    "citation_marker": "CLAUDE",
+    "matching_rule": "Dictionary fields with CLAUDE in src or wbsrc; uncited fields were not part of this audit.",
+    "matching_entries": 3
+  },
+  "sources": {
+    "iranica_karama": {
+      "author": "Erik S. Ohlander",
+      "title": "KARĀMA",
+      "publication": "Encyclopaedia Iranica, vol. XV, fasc. 5, 2010, pp. 547–549",
+      "url": "https://www.iranicaonline.org/articles/karama/",
+      "locator": "Opening definition, under the article heading",
+      "supports": "The Arabic singular karāma means a saintly marvel or miracle; the article explicitly gives the plural karāmāt."
+    },
+    "iranica_karramiya": {
+      "author": "Aron Zysow",
+      "title": "KARRĀMIYA",
+      "publication": "Encyclopaedia Iranica, vol. XV, fasc. 6, 2011, pp. 590–601",
+      "url": "https://www.iranicaonline.org/articles/karramiya/",
+      "locator": "Section iv, Theology, paragraph on bi-čun wa bi-čeguna",
+      "supports": "Documents bi-čun in theological language about God and relates it to avoiding an explanation of how God is."
+    },
+    "dehkhoda_bechun": {
+      "author": "Ali-Akbar Dehkhoda and the Dehkhoda Dictionary editors",
+      "title": "بیچون",
+      "publication": "Loghatnāmeh-ye Dehkhoda; dictionary text mirrored by Vajehyab",
+      "url": "https://vajehyab.com/dehkhoda/%D8%A8%DB%8C%DA%86%D9%88%D9%86",
+      "locator": "Headword definition and the cited Saadi example beginning عمرى که میرود",
+      "supports": "Records bi-chun as a divine appellation and gives the exact expression خالق بیچون in a verse attributed to Saadi."
+    },
+    "dehkhoda_zabardast": {
+      "author": "Ali-Akbar Dehkhoda and the Dehkhoda Dictionary editors",
+      "title": "زبردست",
+      "publication": "Loghatnāmeh-ye Dehkhoda; dictionary text mirrored by Vajehyab",
+      "url": "https://vajehyab.com/dehkhoda/%D8%B2%D8%A8%D8%B1%D8%AF%D8%B3%D8%AA",
+      "locator": "Headword, senses for strength, superiority, and oppressive conduct",
+      "supports": "Defines the joined Persian word zabardast as powerful or superior, among other senses."
+    },
+    "thind_1389": {
+      "author": "Kulbir S. Thind, editor",
+      "title": "Sri Dasam Granth, page 1389",
+      "publication": "sridasam.org web edition",
+      "url": "https://www.sridasam.org/1389.html",
+      "locator": "Zafarnama, couplet 5",
+      "supports": "Prints ਜ਼ਬਰਸਤ in the standard Gurmukhi text, without a ਦ. This verifies the transcription, not its proposed segmentation."
+    },
+    "harpreet_singh_278": {
+      "author": "Harpreet Singh",
+      "title": "The Ẓafarnāma: Toward a Critical Edition",
+      "publication": "Journal of Sikh and Punjab Studies, vol. 31 (2024)",
+      "url": "https://giss.org/jsps_vol_31/12-singh.pdf#page=4",
+      "locator": "Printed p. 278, couplet 5, first line in both scripts",
+      "supports": "The edited text separates ਜ਼ਬਰ ਅਸਤ (زبر است) into two words."
+    },
+    "macauliffe_168": {
+      "author": "Max Arthur Macauliffe",
+      "title": "The Sikh Religion, vol. 5",
+      "publication": "Oxford: Clarendon Press, 1909",
+      "url": "https://digicoll.lib.berkeley.edu/record/285811/files/991039052959706532_C081014764.pdf#page=174",
+      "locator": "Printed p. 168, Chapter XXI",
+      "supports": "Reports Zabardast Khan's force joining the advance on Anandpur. It does not connect his name to the wording of the Zafarnama."
+    }
+  },
+  "entries": {
+    "karamat": {
+      "ai_cited_field": "wb",
+      "original_text": "ਕਰਾਮਤ کرامت (a holy man's marvel) + -ਆਤ ـات (plural)",
+      "full_verification": true,
+      "source_ids": ["iranica_karama"],
+      "notes": "The scholarly headword explicitly supplies both the singular meaning and the plural karāmāt; the written breakdown agrees with it."
+    },
+    "bechun": {
+      "ai_cited_field": "d[0].text",
+      "original_text": "Literally “without-how”: beyond any question of how He is or what He is like. Persian writers used it as a stock epithet of the Creator (khāliq-i be-chūn, “the peerless Creator”).",
+      "full_verification": false,
+      "source_ids": ["iranica_karramiya", "dehkhoda_bechun"],
+      "notes": "The sources verify theological use of bi-chun and an attested khāliq-i bi-chun expression. They do not establish that it was a stock or conventionally frequent epithet. The extended explanation of what God is like is an interpretation, not an exact source gloss."
+    },
+    "zabardast": {
+      "ai_cited_field": "d[0].text",
+      "original_text": "The standard text writes ਜ਼ਬਰਸਤ, without the ਦ of zabardast. Read as zabar ast the line states that God “is supreme”; read as zabardast it calls Him “all-powerful”, a word that can also mean overbearing. Possible resonance (unverified; source needed): a Mughal commander at the siege of Anandpur was named Zabardast Khan, so on that reading calling God the true zabardast may answer him.",
+      "full_verification": false,
+      "source_ids": ["thind_1389", "harpreet_singh_278", "dehkhoda_zabardast", "macauliffe_168"],
+      "notes": "Thind prints the joined Gurmukhi spelling. Harpreet Singh’s critical edition attests the division zabar ast. Other sources document the senses of zabardast and the presence of Zabardast Khan at Anandpur. An intended allusion to the commander remains unverified."
+    }
+  }
+}

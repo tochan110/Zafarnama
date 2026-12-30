@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>History</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Vazirmatn:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#10141c;color:#eee7d8;display:flex;align-items:center;justify-content:center;padding:28px;font-family:Vazirmatn,system-ui,sans-serif}main{width:min(100%,980px)}.story{display:grid;grid-template-columns:1.15fr 1fr;min-height:420px;background:#1b2029}.art{position:relative;min-height:350px;background:#31343a}.art img{position:absolute;width:100%;height:100%;object-fit:cover}.text{display:flex;align-items:center;padding:clamp(28px,5vw,58px)}.text p{margin:0;font:500 clamp(22px,2.5vw,28px)/1.45 'Cormorant Garamond',Georgia,serif;color:#eee7d8}.controls{display:flex;justify-content:space-between;gap:12px;margin-top:20px}button{font:500 13px Vazirmatn,system-ui,sans-serif;border:1px solid #6b6253;padding:11px 22px;cursor:pointer;background:transparent;color:#eee7d8}button:hover:not(:disabled){border-color:#d2b67a}button:disabled{opacity:.35;cursor:default}#next{background:#d2b67a;border-color:#d2b67a;color:#16191c}button:focus-visible{outline:2px solid #e7c985;outline-offset:3px}@media(max-width:700px){body{padding:18px}.story{grid-template-columns:1fr}.art{min-height:0;aspect-ratio:16/10}.text{padding:28px;min-height:190px}}
+</style>
+</head>
+<body>
+<main>
+  <article class="story" aria-live="polite" aria-atomic="true">
+    <div class="art"><img id="slide-image" alt=""></div>
+    <div class="text"><p id="slide-text"></p></div>
+  </article>
+  <div class="controls"><button id="previous" type="button">← Back</button><button id="next" type="button">Next →</button></div>
+</main>
+<script src="data/anandpur_timeline.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id), slides = ANANDPUR_COURSE.slides;
+  let index = 0;
+  function render() {
+    const slide = slides[index];
+    $('slide-text').textContent = slide.text;
+    $('slide-image').src = slide.image;
+    $('slide-image').alt = `Illustration for ${slide.title}`;
+    $('previous').disabled = index === 0;
+    $('next').disabled = index === slides.length - 1;
+  }
+  $('previous').onclick = () => { if (index > 0) { index--; render(); } };
+  $('next').onclick = () => { if (index < slides.length - 1) { index++; render(); } };
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return;
+    if (e.key === 'ArrowRight') $('next').click();
+    else if (e.key === 'ArrowLeft') $('previous').click();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

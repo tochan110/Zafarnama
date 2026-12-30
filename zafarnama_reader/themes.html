@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zafarnama · Study themes</title>
+<!-- Design snapshot of the Study tab (index.html): stanza 1 only, Meaning + Dictionary (hover and click).
+     Self-contained: data for stanza 1 is embedded below; nothing here reads data/*.js.
+     Six themes, switch with the buttons in the nav or keys 1–6. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Tiro+Gurmukhi&family=Noto+Serif+Gurmukhi:wght@400;500&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   BASE: structure copied from css/style.css; every colour is a token
+   ===================================================================== */
+:root {
+  --ui: "Vazirmatn", system-ui, -apple-system, sans-serif;
+  --serif: "Cormorant", Georgia, serif;
+  --gfont: "Tiro Gurmukhi", "Gurmukhi MN", serif;
+  --ffont: "Noto Naskh Arabic", "Geeza Pro", serif;
+  --nastaliq: "Noto Nastaliq Urdu", "Noto Naskh Arabic", serif;
+  --g-size: 27px; --g-lh: 1.95;
+  --f-size: 28px; --f-lh: 2.15;
+  --bar: 34px;
+  --girih: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.3'%3E%3Crect x='13' y='13' width='22' height='22'/%3E%3Crect x='13' y='13' width='22' height='22' transform='rotate(45 24 24)'/%3E%3Ccircle cx='24' cy='24' r='4'/%3E%3Cpath d='M0 0L8.4 8.4M48 0L39.6 8.4M0 48L8.4 39.6M48 48L39.6 39.6M24 0V8.4M24 48V39.6M0 24H8.4M48 24H39.6'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column;
+  font-family: var(--serif); font-size: 17.5px; line-height: 1.5; font-weight: 500;
+  color: var(--text); background: var(--bg);
+  transition: background-color .3s, color .3s;
+}
+a { color: inherit; }
+::selection { background: var(--hl); color: var(--strong); }
+* { scrollbar-color: var(--line) transparent; scrollbar-width: thin; }
+
+/* ---------- nav + theme switcher ---------- */
+#nav { flex: none; display: flex; align-items: stretch; flex-wrap: wrap; background: var(--nav-bg); border-bottom: 1px solid var(--nav-line, var(--line)); }
+#nav a { font-family: var(--ui); font-size: 13px; padding: 8px 16px; color: var(--nav-fg, var(--muted)); text-decoration: none; letter-spacing: .02em; }
+#nav a:hover { color: var(--nav-strong, var(--strong)); }
+#nav a.on { color: var(--nav-strong, var(--strong)); font-weight: 600; box-shadow: inset 0 -2px 0 var(--accent); }
+#themes { margin-left: auto; display: flex; align-items: center; gap: 2px; padding: 0 10px; font-family: var(--ui); }
+#themes .lbl { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--nav-fg, var(--muted)); margin-right: 8px; }
+#themes button { font: inherit; font-size: 12.5px; display: flex; align-items: baseline; gap: 6px; padding: 3px 10px; border: 1px solid transparent; border-radius: 999px; background: none; color: var(--nav-fg, var(--muted)); cursor: pointer; }
+#themes button .fa { font-family: "Noto Naskh Arabic", serif; font-size: 14px; }
+#themes button:hover { color: var(--nav-strong, var(--strong)); border-color: var(--nav-line, var(--line)); }
+#themes button.on { color: var(--nav-on-fg, var(--bg)); background: var(--accent); border-color: var(--accent); }
+
+/* ---------- layout ---------- */
+#app { flex: 1; min-height: 0; display: flex; width: 100vw; overflow: hidden; }
+.col { display: flex; flex-direction: column; overflow: hidden; min-width: 140px; transition: opacity .35s; }
+#left  { width: 24%; flex: none; background: var(--side-bg); }
+#center{ flex: 1; min-width: 300px; background: var(--center-bg); }
+#right { width: 22%; flex: none; background: var(--side-bg); }
+body.focus #left, body.focus #right { opacity: .78; }
+body.focus #left:hover, body.focus #right:hover { opacity: 1; }
+
+.panel { display: flex; flex-direction: column; overflow: hidden; min-height: 60px; }
+#sent  { height: 52%; flex: none; }
+#word  { flex: 1; }
+#right > .panel { flex: 1; }
+.scroll { flex: 1; overflow: auto; }
+.content { padding: 14px 16px; }
+.ptitle { flex: none; height: var(--bar); display: flex; align-items: center; gap: 8px; padding: 0 16px;
+  font-family: var(--ui); font-size: var(--title-size, 12px); font-weight: 600; letter-spacing: var(--title-ls, .14em); text-transform: uppercase;
+  color: var(--title-fg); background: var(--title-bg); border-bottom: 1px solid var(--title-line, var(--line)); }
+.ptitle .fa { font-family: "Noto Naskh Arabic", serif; font-size: 13px; letter-spacing: 0; text-transform: none; opacity: .7; margin-left: auto; }
+.ptitle::before { content: ""; width: 9px; height: 9px; flex: none; background: var(--title-fg); transform: rotate(45deg); opacity: .8; display: var(--title-gem, block); }
+
+.gutter-x { width: 5px; flex: none; cursor: col-resize; background: var(--gutter); }
+.gutter-y { height: 5px; flex: none; cursor: row-resize; background: var(--gutter); }
+.gutter-x:hover, .gutter-y:hover, .dragging { background: var(--gutter-hi); }
+body.resizing { user-select: none; }
+
+/* ---------- centre column: the folio ---------- */
+.toolbar { flex: none; height: var(--bar); display: flex; align-items: center; gap: 10px; padding: 0 12px; background: var(--title-bg); border-bottom: 1px solid var(--title-line, var(--line)); }
+#theme-desc { font-family: var(--ui); font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#theme-desc b { color: var(--title-fg); font-weight: 600; margin-right: 6px; }
+.seg { margin-left: auto; display: flex; flex: none; border: 1px solid var(--seg-line, var(--line)); border-radius: var(--seg-r, 999px); overflow: hidden; }
+.seg button { font: inherit; font-family: var(--ui); font-size: 13px; line-height: 1.4; padding: 2px 12px; border: none; background: none; color: var(--muted); cursor: pointer; }
+.seg button:nth-child(2) { font-family: "Noto Naskh Arabic", serif; }
+.seg button.on { background: var(--accent); color: var(--on-accent); }
+
+#text { flex: 1; overflow: auto; padding: 40px 32px 70px; container-type: inline-size; background: var(--text-bg, none); }
+.folio { position: relative; max-width: var(--folio-w, 760px); margin: 0 auto; padding: var(--folio-pad, 34px 44px 30px);
+  background: var(--folio-bg); box-shadow: var(--folio-frame, none); border-radius: var(--folio-r, 0); }
+.frame { position: absolute; inset: var(--frame-inset, 10px); pointer-events: none; background: var(--frame-bg, none); border: var(--frame-border, none); border-radius: inherit; }
+
+.sarlowh { position: relative; height: var(--sar-h, 58px); margin: var(--sar-m, 0 0 22px); display: flex; align-items: center; justify-content: center; border-radius: var(--sar-r, 0); background: var(--sar-bg, none); overflow: hidden; }
+.sarlowh::before { content: ""; position: absolute; inset: var(--sar-inset, 0); background: var(--orn);
+  -webkit-mask: var(--girih) center / var(--girih-size, 34px) repeat; mask: var(--girih) center / var(--girih-size, 34px) repeat;
+  opacity: var(--orn-op, .3); display: var(--sar-pattern, block); }
+.sarlowh::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--sar-rule, none); }
+.shamseh { position: relative; z-index: 1; width: var(--sham-size, 60px); height: var(--sham-size, 60px); padding: 5px; color: var(--sham-fg, var(--accent)); background: var(--sham-bg, var(--folio-bg)); border-radius: 50%; display: var(--sham-show, block); }
+.shamseh .c2 { color: var(--accent2); stroke: var(--accent2); }
+
+.head { text-align: center; padding: 0 0 6px; color: var(--head-fg, var(--muted)); }
+.head .line { display: block; }
+.head.g .line { font-family: var(--gfont); font-size: 18px; line-height: 1.9; }
+.head.f .line { font-family: var(--ffont); font-size: 19px; line-height: var(--f-lh); }
+.head .line:nth-child(3) { color: var(--title-line-fg, var(--accent)); font-size: 1.35em; }
+
+.divider { display: flex; align-items: center; gap: 14px; margin: 14px 0 18px; color: var(--accent); }
+.divider .rule { flex: 1; height: 1px; background: var(--div-rule, linear-gradient(90deg, transparent, var(--line) 30%, var(--line) 70%, transparent)); }
+.divider svg { width: 18px; height: 18px; }
+
+.stanza { cursor: pointer; padding: 18px 10px; border-radius: var(--st-r, 0); transition: background .25s; }
+.stanza.active { background: var(--active); }
+.stanza .body { text-align: center; }
+.line { display: block; }
+.stanza .g .line { font-family: var(--gfont); font-size: var(--g-size); line-height: var(--g-lh); color: var(--verse-fg, var(--strong)); }
+.stanza .f .line { font-family: var(--ffont); font-size: var(--f-size); line-height: var(--f-lh); color: var(--verse-fg, var(--strong)); }
+.w { cursor: pointer; padding: 0 1px; border-radius: 3px; transition: color .15s, background .15s; }
+.w:hover { color: var(--accent2); text-decoration: underline; text-decoration-color: var(--accent2); text-underline-offset: .28em; text-decoration-thickness: 1px; }
+.w.ph { border-bottom: 1px dotted var(--faint); }
+.w.on { background: var(--hl); color: var(--hl-fg, var(--strong)); }
+.num { color: var(--rubric); }
+
+/* classical bayt (themes that set body.bayt): staggered hemistichs, the first set to the
+   reading start, the second to the end; side by side with a rule between when the column is wide */
+body.bayt .stanza .body .line:first-child { text-align: start; padding-inline-end: 16%; }
+body.bayt .stanza .body .line:last-child  { text-align: end;   padding-inline-start: 16%; }
+@container (min-width: 1100px) {
+  body.bayt .stanza .body { display: grid; grid-template-columns: 1fr 1fr; column-gap: 3em; align-items: center;
+    background: linear-gradient(var(--line), var(--line)) center / 1px 64% no-repeat; }
+  body.bayt .stanza .body .line:first-child { text-align: end; padding: 0; }
+  body.bayt .stanza .body .line:last-child  { text-align: start; padding: 0; }
+}
+body.bayt .folio { --folio-w: 900px; }
+@container (max-width: 520px) {
+  body.bayt .stanza .body .line { text-align: center !important; padding: 0 !important; }
+}
+
+.colophon { margin-top: 26px; text-align: center; font-family: var(--ui); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--faint); }
+.colophon svg { width: 10px; height: 10px; vertical-align: -1px; margin: 0 8px; color: var(--accent); }
+
+/* ---------- citations ---------- */
+sup { font-size: 12px; color: var(--muted); font-family: var(--ui); }
+sup a.cite { color: var(--muted); text-decoration: none; }
+sup a.cite:hover { color: var(--accent); text-decoration: underline; }
+.cite.ai { color: var(--muted); font-family: var(--ui); font-size: 10px; letter-spacing: .03em; cursor: help; }
+
+/* ---------- Meaning ---------- */
+.card { background: var(--card); padding: 12px 14px 9px; margin: 0 0 12px; border: var(--card-border, none); border-left: var(--card-accent, none); border-radius: var(--card-r, 0); box-shadow: var(--card-shadow, none); }
+.card p { margin: 2px 0; color: var(--text); }
+.card-src { margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--line); font-size: 14px; }
+.card-src a { color: var(--muted); text-decoration: none; }
+.card-src a:hover { color: var(--accent); text-decoration: underline; }
+.wnotes { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 16px; }
+.wnotes li { margin: 0 0 6px; }
+.wnotes li::marker { color: var(--accent); }
+
+/* ---------- Dictionary ---------- */
+.whead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+.wg { font-family: var(--gfont); font-size: 27px; color: var(--strong); }
+.wf { font-family: var(--ffont); font-size: 25px; line-height: var(--f-lh); color: var(--accent); }
+.wt { margin: 4px 0 2px; }
+.tag { display: inline-block; font-family: var(--ui); font-size: 11.5px; color: var(--tag-fg, var(--muted)); background: var(--tag-bg, transparent); border: 1px solid var(--tag-line, var(--line)); padding: 1px 9px; border-radius: 999px; }
+.wm { margin: 10px 0 0; font-weight: 600; color: var(--strong); }
+.wm + .wm { margin-top: 4px; }
+.wm sup { font-weight: normal; }
+.pg { font-family: var(--gfont); font-size: 17px; }
+.pf { font-family: var(--ffont); font-size: 17px; color: var(--muted); }
+a.part { cursor: pointer; color: inherit; text-decoration: none; border-bottom: 1px solid var(--line); }
+a.part:hover { border-bottom-color: var(--accent); color: var(--accent); }
+.parts { list-style: none; margin: 10px 0 4px; padding: 6px 0 6px 12px; border-left: 2px solid var(--accent); font-size: 16px; }
+.parts li { margin: 3px 0; }
+.wb { margin: 6px 0 0; font-family: var(--serif), var(--gfont), var(--ffont); font-size: 17px; }
+.up { font-size: 15px; margin-bottom: 6px; }
+.up a { cursor: pointer; color: var(--muted); }
+.empty { font-style: italic; color: var(--faint); }
+
+/* ---------- hover tooltip ---------- */
+#tip { display: none; position: fixed; z-index: 10; pointer-events: none; max-width: 720px;
+  background: var(--tip-bg); border: 1px solid var(--tip-line); border-radius: var(--tip-r, 4px); padding: 7px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  font-size: 18px; line-height: 1.35; color: var(--tip-fg, var(--text)); text-align: center; }
+#tip::after { content: ""; position: absolute; top: 100%; left: var(--arrow, 50%); margin-left: -6px; border: 6px solid transparent; border-top-color: var(--tip-line); }
+.tip-top { font-weight: 600; color: var(--tip-strong, var(--strong)); padding: 0 10px 5px; }
+.tn-k { display: flex; align-items: stretch; border-top: 1px solid var(--tip-line); }
+.tip-tree { margin: 0 -12px -7px; }
+.tn { flex: 1 1 auto; display: flex; flex-direction: column; }
+.tn + .tn { border-left: 1px solid var(--tip-line); }
+[dir="rtl"] > .tn + .tn { border-left: none; border-right: 1px solid var(--tip-line); }
+.tn-l { padding: 4px 10px 5px; white-space: nowrap; }
+.tn-w.g { font-family: var(--gfont); font-size: 18px; color: var(--tip-accent, var(--accent)); line-height: 1.5; }
+.tn-w.f { font-family: var(--ffont); font-size: 19px; color: var(--tip-accent, var(--accent)); line-height: var(--f-lh); }
+.tn-m { font-size: 15px; color: var(--tip-muted, var(--muted)); }
+
+/* =====================================================================
+   THEMES
+   ===================================================================== */
+
+/* 1 · LAJVARD لاجورد: lapis night, gold illumination. A lit folio on dark blue. */
+body[data-theme="lajvard"] {
+  color-scheme: dark;
+  --bg: #0b1129; --nav-bg: #070c1f; --side-bg: #0c1330;
+  --center-bg: radial-gradient(ellipse 80% 60% at 50% 0%, #19275a 0%, #0d1534 55%, #0b1129 100%);
+  --folio-bg: linear-gradient(180deg, #13204a, #0f1a3d);
+  --folio-frame: 0 0 0 1px #c9a24a, 0 0 0 6px #0e1838, 0 0 0 7px #c9a24a66, 0 30px 80px rgba(0,0,0,.55);
+  --frame-border: 1px solid #c9a24a33;
+  --card: #111a3a; --card-accent: 2px solid #c9a24a88;
+  --line: #26336a; --line-soft: #19244e; --gutter: #080d22; --gutter-hi: #c9a24a66;
+  --text: #e4ddc8; --strong: #f7efd8; --muted: #98a2c6; --faint: #66709a;
+  --accent: #d6b05c; --accent2: #6cc9bf; --on-accent: #0b1129; --rubric: #d6b05c;
+  --hl: rgba(214,176,92,.24); --active: transparent;
+  --title-bg: #0a102a; --title-fg: #d6b05c; --title-line: #1c2652;
+  --orn: #d6b05c; --orn-op: .32; --sham-bg: #12204a;
+  --ffont: var(--nastaliq); --f-size: 26px; --f-lh: 2.7;
+  --tip-bg: #121c45; --tip-line: #c9a24a88;
+}
+
+/* 2 · KAGHAZ کاغذ: manuscript page. Ivory folio, blue-and-gold jadval rules,
+   vermilion rubrics, margins tinted like abri paper, couplets set as bayt. */
+body[data-theme="kaghaz"] {
+  color-scheme: light;
+  --bg: #d6c49b; --nav-bg: #cbb88b; --nav-line: #b7a271;
+  --side-bg: radial-gradient(ellipse at 20% 10%, #eadcb9 0%, transparent 55%), radial-gradient(ellipse at 80% 90%, #e1d0a8 0%, transparent 50%), #e4d6b3;
+  --center-bg: radial-gradient(ellipse at 30% 20%, #cfbf96 0%, transparent 60%), radial-gradient(ellipse at 75% 80%, #d8c69c 0%, transparent 55%), #d3c296;
+  --folio-bg: radial-gradient(ellipse at 50% 40%, #f8f0db 0%, #f2e7cb 75%, #eadcba 100%);
+  --folio-frame: 0 0 0 1px #2a4678, 0 0 0 4px #f3e9cf, 0 0 0 6px #c39a3c, 0 0 0 7px #2a4678, 0 18px 40px rgba(90,60,20,.3);
+  --frame-inset: 14px; --frame-border: 1px solid #c39a3c99;
+  --folio-pad: 40px 52px 34px;
+  --card: #f1e6c9; --card-border: 1px solid #cdb98c;
+  --line: #c4ae80; --line-soft: #dccca7; --gutter: #bfa979; --gutter-hi: #9c8452;
+  --text: #2b1d10; --strong: #1b1107; --muted: #6d583c; --faint: #988262;
+  --accent: #b2382a; --accent2: #2a4678; --on-accent: #fbf3df; --rubric: #b2382a;
+  --hl: #ecd07a; --hl-fg: #1b1107; --active: transparent;
+  --title-bg: transparent; --title-fg: #b2382a; --title-line: #c4ae80;
+  --nav-fg: #5e4a30; --nav-strong: #1b1107;
+  --orn: #c39a3c; --orn-op: .55; --sham-fg: #2a4678; --sham-bg: #f6eed6;
+  --sar-bg: linear-gradient(#f3e9cf, #f3e9cf); --sar-inset: 8px 0;
+  --ffont: var(--nastaliq); --f-size: 25px; --f-lh: 2.8;
+  --tip-bg: #f7efd9; --tip-line: #c39a3c; --tip-fg: #2b1d10;
+}
+
+/* 3 · KASHI کاشی: Isfahan tilework, flat and modern. White tile on pale stone,
+   a cobalt headpiece of turquoise girih, rounded corners. */
+body[data-theme="kashi"] {
+  color-scheme: light;
+  --bg: #eaf0f0; --nav-bg: #17388a; --nav-line: #17388a; --nav-fg: #b9c9ef; --nav-strong: #fff; --nav-on-fg: #17388a;
+  --side-bg: #f4f8f8;
+  --center-bg: #e4eced;
+  --text-bg: linear-gradient(#e4eced, #e4eced);
+  --folio-bg: #ffffff; --folio-r: 16px;
+  --folio-frame: 0 1px 2px rgba(23,56,138,.08), 0 18px 50px rgba(23,56,138,.12);
+  --folio-pad: 0 48px 30px;
+  --sar-bg: #17388a; --sar-m: 0 -48px 26px; --sar-h: 86px; --sar-r: 16px 16px 0 0;
+  --orn: #3fc1c0; --orn-op: .75; --girih-size: 40px;
+  --sham-fg: #17388a; --sham-bg: #ffffff; --sham-size: 66px;
+  --card: #ffffff; --card-r: 10px; --card-accent: 3px solid #13a0a3; --card-shadow: 0 1px 3px rgba(23,56,138,.08);
+  --line: #d3dfe0; --line-soft: #e6eeee; --gutter: #dde7e8; --gutter-hi: #13a0a3;
+  --text: #1f2b38; --strong: #0d1a2c; --muted: #5a6b7b; --faint: #8796a3;
+  --accent: #17388a; --accent2: #13a0a3; --on-accent: #fff; --rubric: #13a0a3;
+  --hl: #c5ecea; --active: #f5fafa; --st-r: 12px;
+  --title-bg: #ffffff; --title-fg: #17388a; --title-line: #dbe5e6; --title-gem: block;
+  --tag-bg: #e8f6f6; --tag-line: #c5ecea; --tag-fg: #0e7477;
+  --ffont: "Noto Naskh Arabic", serif; --f-size: 28px; --f-lh: 2.15;
+  --tip-bg: #17388a; --tip-line: #3d64c4; --tip-fg: #e6eeff; --tip-strong: #fff; --tip-accent: #7fe0de; --tip-muted: #c4d3f5; --tip-r: 10px;
+}
+
+/* 4 · LAKI لاکی: Qajar lacquer. Oxblood glow, gold corner brackets,
+   rose rubrics. Side panels recede until hovered. */
+body[data-theme="laki"] {
+  color-scheme: dark;
+  --bg: #130807; --nav-bg: #0d0504; --side-bg: #170b09;
+  --center-bg: radial-gradient(ellipse 70% 55% at 50% 32%, #3d1612 0%, #200c0a 55%, #130807 100%);
+  --folio-bg: transparent; --folio-pad: 46px 52px 36px;
+  --frame-inset: 0;
+  --frame-bg:
+    linear-gradient(#d9ad5c,#d9ad5c) top left / 34px 1px no-repeat, linear-gradient(#d9ad5c,#d9ad5c) top left / 1px 34px no-repeat,
+    linear-gradient(#d9ad5c,#d9ad5c) top right / 34px 1px no-repeat, linear-gradient(#d9ad5c,#d9ad5c) top right / 1px 34px no-repeat,
+    linear-gradient(#d9ad5c,#d9ad5c) bottom left / 34px 1px no-repeat, linear-gradient(#d9ad5c,#d9ad5c) bottom left / 1px 34px no-repeat,
+    linear-gradient(#d9ad5c,#d9ad5c) bottom right / 34px 1px no-repeat, linear-gradient(#d9ad5c,#d9ad5c) bottom right / 1px 34px no-repeat;
+  --card: #1f0e0c; --card-border: 1px solid #3a1c17;
+  --line: #43211b; --line-soft: #2c1411; --gutter: #0f0605; --gutter-hi: #d9ad5c66;
+  --text: #ead6bb; --strong: #fcecd2; --muted: #b08e76; --faint: #7a5e4d;
+  --accent: #d9ad5c; --accent2: #ec8a7f; --on-accent: #1a0a08; --rubric: #ec8a7f;
+  --hl: rgba(217,173,92,.22); --active: transparent;
+  --title-bg: #110706; --title-fg: #d9ad5c; --title-line: #2c1411;
+  --sar-pattern: none; --sar-rule: linear-gradient(90deg, transparent, #d9ad5c88 20%, #d9ad5c88 80%, transparent);
+  --sham-bg: #2c100d; --sham-size: 64px;
+  --ffont: var(--nastaliq); --f-size: 27px; --f-lh: 2.7;
+  --tip-bg: #26100d; --tip-line: #d9ad5c77;
+}
+
+/* 5 · BAGH باغ: the four-fold garden. Deep cypress green, an iwan-arched folio
+   standing on a water axis, saffron and pomegranate. */
+body[data-theme="bagh"] {
+  color-scheme: dark;
+  --bg: #0b1d17; --nav-bg: #08160f; --side-bg: #0d2219;
+  --center-bg: linear-gradient(180deg, #0f2a21 0%, #0b1d17 100%);
+  --text-bg: linear-gradient(90deg, transparent calc(50% - 1.5px), #78c3c455 calc(50% - 1.5px), #78c3c455 calc(50% + 1.5px), transparent calc(50% + 1.5px));
+  --folio-bg: linear-gradient(180deg, #14382d, #11302a);
+  --folio-r: 360px 360px 8px 8px / 150px 150px 8px 8px;
+  --folio-frame: 0 0 0 1px #5d9a7c, 0 0 0 7px #0f2a21, 0 0 0 8px #5d9a7c55, 0 30px 70px rgba(0,0,0,.45);
+  --folio-pad: 62px 50px 34px;
+  --card: #10291f; --card-accent: 2px solid #e2ad42aa;
+  --line: #24493c; --line-soft: #173a2e; --gutter: #09170f; --gutter-hi: #5d9a7c;
+  --text: #e0e8d6; --strong: #f4f6e9; --muted: #8fb09d; --faint: #62806f;
+  --accent: #e2ad42; --accent2: #ec7363; --on-accent: #0b1d17; --rubric: #ec7363;
+  --hl: rgba(226,173,66,.22); --active: transparent;
+  --title-bg: #0a1b13; --title-fg: #e2ad42; --title-line: #173a2e;
+  --orn: #5d9a7c; --orn-op: .4; --sham-bg: #14382d; --sar-r: 999px;
+  --ffont: "Noto Naskh Arabic", serif; --f-size: 28px; --f-lh: 2.15;
+  --tip-bg: #12332a; --tip-line: #5d9a7c;
+}
+
+/* 6 · KHAK خاک: earth and stone, a contemporary gallery take. No frame, large type,
+   one saffron accent, hairlines only; couplets set as bayt. */
+body[data-theme="khak"] {
+  color-scheme: light;
+  --bg: #ece5d9; --nav-bg: #ece5d9; --nav-line: #dcd2c2; --side-bg: #ece5d9;
+  --center-bg: #f6f2ea; --folio-bg: transparent; --folio-w: 860px; --folio-pad: 10px 20px 30px;
+  --card: transparent; --card-border: none; --card-accent: none;
+  --line: #d8cebd; --line-soft: #e6dfd2; --gutter: #e2d9ca; --gutter-hi: #c2791f;
+  --text: #2a2621; --strong: #191612; --muted: #847a6c; --faint: #ada393;
+  --accent: #c2791f; --accent2: #2f6b74; --on-accent: #fff; --rubric: #c2791f;
+  --hl: #f3dcb6; --active: transparent;
+  --title-bg: transparent; --title-fg: #847a6c; --title-line: #dcd2c2; --title-gem: none; --title-ls: .2em; --title-size: 11px;
+  --sar-pattern: none; --sar-h: 40px; --sar-rule: linear-gradient(90deg, transparent, #c2791f 35%, #c2791f 65%, transparent);
+  --sham-size: 34px; --sham-bg: #f6f2ea;
+  --div-rule: linear-gradient(#d8cebd, #d8cebd);
+  --g-size: 30px; --f-size: 30px;
+  --ffont: "Noto Naskh Arabic", serif; --f-lh: 2.1;
+  --tag-bg: transparent;
+  --tip-bg: #191612; --tip-line: #191612; --tip-fg: #ece5d9; --tip-strong: #fff; --tip-accent: #e9a54e; --tip-muted: #b7ad9e; --tip-r: 2px;
+}
+body[data-theme="khak"] .card { border-top: 1px solid var(--line); padding: 12px 2px 4px; margin: 0 0 6px; }
+body[data-theme="khak"] .card:first-child { border-top: none; padding-top: 2px; }
+body[data-theme="khak"] .card-src { border-top: none; padding-top: 0; margin-top: 4px; font-family: var(--ui); font-size: 12px; }
+body[data-theme="khak"] .head .line:nth-child(3) { font-size: 1.6em; color: var(--strong); }
+body[data-theme="khak"] .divider { margin: 8px auto 4px; max-width: 120px; }
+body[data-theme="kaghaz"] .card-src, body[data-theme="kaghaz"] .ptitle { font-family: "Cormorant Garamond", serif; }
+body[data-theme="kaghaz"] .ptitle { font-size: 14px; letter-spacing: .18em; }
+body[data-theme="kashi"] .content { padding: 16px; }
+body[data-theme="kashi"] .ptitle::before { background: #13a0a3; }
+</style>
+</head>
+<body data-theme="lajvard">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="rosette" viewBox="-12 -12 24 24"><g fill="none" stroke="currentColor" stroke-width="1.4"><rect x="-7" y="-7" width="14" height="14"/><rect x="-7" y="-7" width="14" height="14" transform="rotate(45)"/></g><circle r="2.4" fill="currentColor"/></symbol>
+</svg>
+
+<nav id="nav">
+  <a href="index.html" class="on">Study</a><a href="poetics.html">Poetic Analysis</a><a href="variations.html">Variations</a><a href="sources.html">Sources</a>
+  <div id="themes"><span class="lbl">Theme</span></div>
+</nav>
+
+<div id="app">
+  <div class="col" id="left">
+    <div class="panel" id="sent">
+      <div class="ptitle">Meaning <span class="fa">معنی</span></div>
+      <div class="scroll"><div class="content" id="sent-body"></div></div>
+    </div>
+    <div class="gutter-y" data-axis="y" data-target="prev"></div>
+    <div class="panel" id="word">
+      <div class="ptitle">Dictionary <span class="fa">فرهنگ</span></div>
+      <div class="scroll"><div class="content" id="word-body"></div></div>
+    </div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="prev"></div>
+
+  <div class="col" id="center">
+    <div class="toolbar">
+      <span id="theme-desc"></span>
+      <div class="seg"><button data-script="g" class="on">ਗੁਰਮੁਖੀ</button><button data-script="f">فارسی</button></div>
+    </div>
+    <div id="text">
+      <article class="folio">
+        <div class="frame"></div>
+        <header class="sarlowh">
+          <svg class="shamseh" viewBox="-50 -50 100 100" aria-hidden="true">
+            <g fill="none" stroke="currentColor" stroke-width="1.6">
+              <rect x="-30" y="-30" width="60" height="60"/>
+              <rect x="-30" y="-30" width="60" height="60" transform="rotate(22.5)"/>
+              <rect x="-30" y="-30" width="60" height="60" transform="rotate(45)"/>
+              <rect x="-30" y="-30" width="60" height="60" transform="rotate(67.5)"/>
+              <circle r="44"/>
+            </g>
+            <circle class="c2" r="26" fill="none" stroke-width="1.4"/>
+            <g class="c2" fill="none" stroke-width="1.4"><rect x="-13" y="-13" width="26" height="26"/><rect x="-13" y="-13" width="26" height="26" transform="rotate(45)"/></g>
+            <circle r="5" fill="currentColor"/>
+          </svg>
+        </header>
+        <div class="head" id="head"></div>
+        <div class="divider"><span class="rule"></span><svg><use href="#rosette"/></svg><span class="rule"></span></div>
+        <div id="verses"></div>
+        <footer class="colophon">Stanza 1 of 111<svg><use href="#rosette"/></svg>design snapshot</footer>
+      </article>
+    </div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="next"></div>
+
+  <div class="col" id="right">
+    <div class="panel">
+      <div class="ptitle">Notes <span class="fa">یادداشت</span></div>
+      <div class="scroll"><div class="content" id="notes"><p class="empty">Notes are left out of this snapshot.</p></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+const SOURCES = {
+ "sources": {
+  "MAC": "Max Arthur Macauliffe, <i>The Sikh Religion: Its Gurus, Sacred Writings and Authors<\/i>, vol. 5 (Oxford: Clarendon Press, 1909), \"Zafarnama (The Guru's Epistle to Aurangzeb)\", p. 201 ff. Public domain. <a href=\"https://ocrdigitalfile.nvli.in/cslrepository/3780/RB624-ocr.pdf\" target=\"_blank\">scan<\/a>",
+  "SG": "SearchGurbani.com, Sri Dasam Granth Sahib, Zafarnama (Gurmukhi text, transliteration, English translation). <a href=\"https://www.searchgurbani.com/dasam-granth/shabad/13397/line/2\" target=\"_blank\">link<\/a>",
+  "SW": "SikhiWiki, \"Full Zafarnama\" (Gurmukhi text, romanisation, English explanation). <a href=\"https://www.sikhiwiki.org/index.php/Full_Zafarnama\" target=\"_blank\">link<\/a>",
+  "ESK": "<i>The Encyclopaedia of Sikhism<\/i>, ed. Harbans Singh (Punjabi University, Patiala), \"Zafarnamah\". <a href=\"https://www.thesikhencyclopedia.com/zafarnamah\" target=\"_blank\">link<\/a>",
+  "FEN": "Louis E. Fenech, <i>The Sikh Ẓafar-nāmah of Guru Gobind Singh: A Discursive Blade in the Heart of the Mughal Empire<\/i> (New York: Oxford University Press, 2013): abstract and publisher's description. <a href=\"https://scholarworks.uni.edu/facbook/26\" target=\"_blank\">abstract<\/a>, <a href=\"https://bookland.com.au/products/sikh-zafar-namah-of-guru-gobind-singh-the\" target=\"_blank\">description<\/a>",
+  "SARNA": "Navtej Sarna (tr.), <i>Zafarnama<\/i> (New Delhi: Penguin, 2011): publisher's description and translator's note. <a href=\"https://www.goodreads.com/book/show/6308262\" target=\"_blank\">description<\/a>, <a href=\"https://www.exoticindia.com/book/details/zafarnama-guru-gobind-singh-persian-text-transliteration-and-translation-nac157\" target=\"_blank\">translator's note<\/a>",
+  "IMM": "Indian Masterminds, book review: \"Zafarnama: Guru Gobind Singh's moral victory over Aurangzeb\". <a href=\"https://indianmasterminds.com/book-reviews/zafarnama-guru-gobind-singh-moral-victory-over-aurangzeb-188028/\" target=\"_blank\">link<\/a>",
+  "REKHTA": "Rekhta Dictionary (Urdu–Hindi–English). <a href=\"https://www.rekhtadictionary.com\" target=\"_blank\">rekhtadictionary.com<\/a>",
+  "CLAUDE": "Claude (AI): own notes, renderings, and the Farsi-script transcription (made from the Gurmukhi, not from a Persian edition). Not from a published source; verify before relying on them.",
+  "BANIDB": "BaniDB (Khalis Foundation), Dasam Bani, shabad 12797 \"Zafarnamah\" (standard Dasam Granth text, pages 1389 ff.). <a href=\"https://api.banidb.com/v2/shabads/12797\" target=\"_blank\">data<\/a>",
+  "SS": "Sikh Samridhi, Sri Dasam Granth, pages 1389–1396 (Gurmukhi text). <a href=\"https://sikhsamridhi.com/en/literature/dasam-granth/1389\" target=\"_blank\">link<\/a>",
+  "KOHLI": "Surindar Singh Kohli (tr.), <i>Sri Dasam Granth Sahib<\/i> (Birmingham: Sikh National Heritage Trust, 2003; also Munshiram Manoharlal), English translation. Text taken from SearchGurbani.com, where it is uncredited; matched line by line against Shabad OS, which credits Kohli (asset DSKO). Four typos corrected from Shabad OS and BaniDB readings (couplets 14, 80, 101, 107); verse numbers removed. <b>Copyright:<\/b> in copyright (Kohli d. 2003); permission needed before publishing.",
+  "SORG": "Translator unknown ??, English verse translation of the Zafarnama, published on Sikhs.org (page dated 2011; site founded by Sandeep Singh Brar, who is not named as translator). Couplet numbers removed. <b>Copyright:<\/b> the site claims all rights reserved; author unknown.",
+  "SWT": "Translator unknown ??, English explanatory translation of the Zafarnama, published on SikhiWiki \"Full Zafarnama\" (page last edited 2019); the same text appears uncredited in \"Zafarnama With Meanings\" on Scribd. <b>Copyright:<\/b> unclear.",
+  "JAGGI": "Rattan Singh Jaggi, <i>Sri Dasam Granth<\/i> (New Delhi: Gobind Sadan, 2007), Punjabi commentary (teeka). Text taken from SearchGurbani.com, where it is uncredited; matched line by line against Shabad OS, which credits Jaggi (asset RSJD). Verse numbers removed. ?? Year: the Gobind Sadan PDF is dated 2007; the commentary may first appear in Jaggi and Jaggi, <i>Shri Dasam-Granth Sahib: Text-Editing and Commentary<\/i> (1999). <b>Copyright:<\/b> in copyright (Jaggi d. 2025); permission needed before publishing."
+ },
+ "sourceShort": {
+  "MAC": "Max Arthur Macauliffe, The Sikh Religion (1909)",
+  "SG": "SearchGurbani, Sri Dasam Granth Sahib",
+  "SW": "SikhiWiki, Full Zafarnama",
+  "ESK": "Harbans Singh (ed.), The Encyclopaedia of Sikhism",
+  "FEN": "Louis E. Fenech, The Sikh Ẓafar-nāmah of Guru Gobind Singh",
+  "SARNA": "Navtej Sarna, Zafarnama",
+  "IMM": "Indian Masterminds, review of Sarna's Zafarnama",
+  "REKHTA": "Rekhta Dictionary",
+  "CLAUDE": "Claude",
+  "BANIDB": "BaniDB, Dasam Bani: Zafarnamah",
+  "SS": "Sikh Samridhi, Sri Dasam Granth",
+  "KOHLI": "Surindar Singh Kohli, Sri Dasam Granth Sahib (2003)",
+  "SORG": "Translator unknown ??, English translation (by 2011)",
+  "SWT": "Translator unknown ??, English explanation (by 2019)",
+  "JAGGI": "Rattan Singh Jaggi, Sri Dasam Granth (2007)"
+ },
+ "sourceAlias": {
+  "R_KARAMAT": {
+   "to": "REKHTA",
+   "url": "https://www.rekhtadictionary.com/meaning-of-karaamaat",
+   "name": "Rekhta Dictionary, \"karaamaat\" / \"karaamat\""
+  },
+  "R_RAZIQ": {
+   "to": "REKHTA",
+   "url": "https://rekhtadictionary.com/meaning-of-raaziq?lang=ur",
+   "name": "Rekhta Dictionary, \"raaziq\""
+  },
+  "R_AMAN": {
+   "to": "REKHTA",
+   "url": "https://rdict-dev.rekhta.org/meaning-of-amaan-1",
+   "name": "Rekhta Dictionary, \"amaan\" and \"amaan naama\""
+  },
+  "R_DASTGIR": {
+   "to": "REKHTA",
+   "url": "https://rekhtadictionary.com/meaning-of-dast-giir",
+   "name": "Rekhta Dictionary, \"dast-giir\""
+  },
+  "R_DILPAZIR": {
+   "to": "REKHTA",
+   "url": "https://rdict-dev.rekhta.org/meaning-of-dil-paziir?lang=hi",
+   "name": "Rekhta Dictionary, \"dil-paziir\""
+  },
+  "R_RAHNUMUN": {
+   "to": "REKHTA",
+   "url": "https://rekhtadictionary.com/meaning-of-rah-numuun",
+   "name": "Rekhta Dictionary, \"rah-numuun\" (cross-referenced to \"raahnumaa\")"
+  },
+  "R_BECHUN": {
+   "to": "REKHTA",
+   "url": "https://www.rekhtadictionary.com/meaning-of-be-chuun-o-be-chiguun",
+   "name": "Rekhta Dictionary, \"be-chuun\" and \"KHaaliq-be-chuun\""
+  },
+  "R_BENAMUN": {
+   "to": "REKHTA",
+   "url": "https://rekhtadictionary.com/meaning-of-be-namuun",
+   "name": "Rekhta Dictionary, \"be-namuun\""
+  },
+  "R_SAAZ": {
+   "to": "REKHTA",
+   "url": "https://www.rekhtadictionary.com/meaning-of-saaz-o-saamaan",
+   "name": "Rekhta Dictionary, \"saaz-o-saamaan\""
+  },
+  "R_AISH": {
+   "to": "REKHTA",
+   "url": "https://rekhtadictionary.com/dictionary/aish",
+   "name": "Rekhta Dictionary, \"'aish\""
+  },
+  "R_ARSH": {
+   "to": "REKHTA",
+   "url": "https://www.rekhtadictionary.com/meaning-of-arsh-5",
+   "name": "Rekhta Dictionary, \"'arsh\""
+  },
+  "R_ZABARDAST": {
+   "to": "REKHTA",
+   "url": "https://rekhtadictionary.com/meaning-of-zabardast?keyword=gh",
+   "name": "Rekhta Dictionary, \"zabardast\""
+  },
+  "R_ZUHUR": {
+   "to": "REKHTA",
+   "url": "https://rdict-dev.rekhta.org/meaning-of-zuhuur",
+   "name": "Rekhta Dictionary, \"zuhuur\" and \"zaahir-zahuur\""
+  }
+ }
+};
+const STUDY = {
+ "head": {
+  "g": [
+   "ੴ ਹੁਕਮ ਸਤਿ ॥",
+   "ਵਾਹਿਗੁਰੂ ਜੀ ਕੀ ਫ਼ਤਹ ॥",
+   "ਜ਼ਫ਼ਰਨਾਮਹ ॥",
+   "ਸ੍ਰੀ ਮੁਖਵਾਕ ਪਾਤਿਸਾਹੀ ੧੦ ॥"
+  ],
+  "f": [
+   "ੴ حکم ست",
+   "واهگورو جی کی فتح",
+   "ظفرنامه",
+   "سری مکهواک پاتشاهی ۱۰"
+  ]
+ },
+ "stanzas": [
+  {
+   "id": 1,
+   "lines": [
+    [
+     {
+      "g": "ਕਮਾਲੇ",
+      "f": "کمالِ",
+      "w": "kamal",
+      "p": "kamal_karamat"
+     },
+     {
+      "g": "ਕਰਾਮਾਤ",
+      "f": "کرامات",
+      "w": "karamat",
+      "p": "kamal_karamat"
+     },
+     {
+      "g": "ਕਾਯਮ",
+      "f": "قائم",
+      "w": "qaim"
+     },
+     {
+      "g": "ਕਰੀਮ",
+      "f": "کریم",
+      "w": "karim"
+     }
+    ],
+    [
+     {
+      "g": "ਰਜ਼ਾ",
+      "f": "رضا",
+      "w": "raza",
+      "p": "raza_bakhsh"
+     },
+     {
+      "g": "ਬਖ਼ਸ਼ੋ",
+      "f": "بخش و",
+      "w": "bakhsh",
+      "p": "raza_bakhsh"
+     },
+     {
+      "g": "ਰਾਜ਼ਿਕ",
+      "f": "رازق",
+      "w": "raziq"
+     },
+     {
+      "g": "ਰਿਹਾਕੋ",
+      "f": "رهاکو",
+      "w": "rihako"
+     },
+     {
+      "g": "ਰਹੀਮ",
+      "f": "رحیم",
+      "w": "rahim"
+     }
+    ]
+   ],
+   "translations": [
+    {
+     "lines": [
+      "O Thou perfect in miracles, eternal, beneficent, Bestower of grace, maintenance, salvation, and mercy;"
+     ],
+     "src": [
+      "MAC"
+     ]
+    },
+    {
+     "lines": [
+      "The Lord is perfect in all faculties. He is Immortal and generous. He is the Giver of victuals and Emancipator."
+     ],
+     "src": [
+      "KOHLI"
+     ]
+    },
+    {
+     "lines": [
+      "O Master of miracles, O Eternal and Beneficent One,",
+      "O The Provider of our sustenance, O our Deliverer, Bestower of Grace and Mercy!"
+     ],
+     "src": [
+      "SORG"
+     ]
+    },
+    {
+     "lines": [
+      "Waheguru is perfection personified. He is eternal and through His miracles He shows His presence. He is generous in granting us His bounties. He is compassionate and merciful."
+     ],
+     "src": [
+      "SWT"
+     ]
+    },
+    {
+     "lines": [
+      "(ਉਹ ਪ੍ਰਭੂ) ਕਰਾਮਾਤ ਵਿਚ ਪੂਰਨ, ਅਚਲ, ਕ੍ਰਿਪਾਲੂ,",
+      "ਖ਼ੁਸ਼ੀਆਂ ਬਖ਼ਸ਼ਣ ਵਾਲਾ, ਰੋਜ਼ੀ ਦੇਣ ਵਾਲਾ, ਮੁਕਤੀਦਾਤਾ ਅਤੇ ਮਿਹਰ ਕਰਨ ਵਾਲਾ ਹੈ"
+     ],
+     "src": [
+      "JAGGI"
+     ]
+    }
+   ],
+   "mnotes": [
+    {
+     "text": "These are written in firt person, but it is ambiguous - future stanzas describe God explicitly in 3rd person so the Thou may be incorrect. ??",
+     "src": []
+    }
+   ]
+  }
+ ],
+ "words": {
+  "kamal_karamat": {
+   "h": "perfect in miracles",
+   "t": "kamāl-e karāmāt",
+   "gr": "noun phrase",
+   "m": [
+    {
+     "text": "perfect in miracles",
+     "src": [
+      "MAC"
+     ]
+    },
+    {
+     "text": "the perfection of (all) wonders",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [],
+   "parts": [
+    {
+     "key": "kamal"
+    },
+    {
+     "key": "karamat"
+    }
+   ]
+  },
+  "kamal": {
+   "t": "kamāl(-e)",
+   "gr": "noun (Arabic)",
+   "m": [
+    {
+     "text": "perfection; (kamāl-e karāmāt) “perfection of miracles”",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [],
+   "h": "perfection (of)",
+   "wb": "ਕਮਾਲ کمال (perfection) + ਏ ـِ (iẓāfat link: “of”)",
+   "wbsrc": [
+    "CLAUDE"
+   ]
+  },
+  "karamat": {
+   "t": "karāmāt",
+   "gr": "noun, plural (Arabic)",
+   "m": [
+    {
+     "text": "marvels performed by a holy person",
+     "src": [
+      "R_KARAMAT"
+     ]
+    }
+   ],
+   "d": [],
+   "h": "miracles, marvels",
+   "wb": "ਕਰਾਮਤ کرامت (a holy man's marvel) + -ਆਤ ـات (plural)",
+   "wbsrc": [
+    "R_KARAMAT",
+    "CLAUDE"
+   ]
+  },
+  "qaim": {
+   "t": "qāyam / qāʾim",
+   "gr": "adjective (Arabic)",
+   "m": [
+    {
+     "text": "standing, established, everlasting",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [],
+   "h": "everlasting"
+  },
+  "karim": {
+   "t": "karīm",
+   "gr": "adjective (Arabic)",
+   "m": [
+    {
+     "text": "generous, noble, bountiful",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [
+    {
+     "text": "One of the names of God recited in Islam (al-Karīm, “the Generous”).",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "h": "generous"
+  },
+  "raza_bakhsh": {
+   "h": "giver of contentment",
+   "t": "razā-bakhsh",
+   "gr": "compound noun",
+   "m": [
+    {
+     "text": "giver of contentment / of (His) good pleasure",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [],
+   "parts": [
+    {
+     "key": "raza"
+    },
+    {
+     "key": "bakhsh"
+    }
+   ]
+  },
+  "raza": {
+   "t": "razā (riẓā)",
+   "gr": "noun (Arabic)",
+   "m": [
+    {
+     "text": "contentment, pleasure, (divine) will",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [
+    {
+     "text": "In Sufi usage riḍā is contentment with God's will, accepting whatever God sends. It is close to the Sikh ideal of bhāṇā mannṇā, accepting the Divine Will.",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "h": "contentment, (divine) will"
+  },
+  "bakhsh": {
+   "t": "bakhsh(-o)",
+   "gr": "agent stem + conjunction (Persian)",
+   "m": [
+    {
+     "text": "giver, bestower, forgiver (in compounds: “-giving”)",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [
+    {
+     "text": "The same verb means both “to give” and “to forgive”, so every …-bakhsh epithet carries both senses: God as giver and as pardoner.",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "h": "giver / forgiver (+ and)",
+   "wb": "ਬਖ਼ਸ਼ بخش (give / forgive (present stem of bakhshīdan)) + ਓ و (and)",
+   "wbsrc": [
+    "CLAUDE"
+   ]
+  },
+  "raziq": {
+   "t": "rāziq",
+   "gr": "noun (Arabic)",
+   "m": [
+    {
+     "text": "sustainer, cherisher, provider, the supplier of the means of subsistence, one of the attributes of God",
+     "src": [
+      "R_RAZIQ"
+     ]
+    }
+   ],
+   "d": [],
+   "h": "provider, sustainer"
+  },
+  "rihako": {
+   "t": "rihākun (rahā-kun)",
+   "gr": "compound noun (Persian)",
+   "m": [
+    {
+     "text": "deliverer, liberator, one who sets free",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [
+    {
+     "text": "The standard text spells it ਰਿਹਾਕੋ; the meaning given here reads it as rahā-kun, the form other copies have (ਰਿਹਾਕੁਨ). (unverified; source needed)",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "h": "deliverer, liberator",
+   "wb": "ਰਿਹਾ رها (free, released) + ਕੁਨ کن (doer (stem of kardan, to do))",
+   "wbsrc": [
+    "CLAUDE"
+   ]
+  },
+  "rahim": {
+   "t": "rahīm",
+   "gr": "adjective (Arabic)",
+   "m": [
+    {
+     "text": "merciful, compassionate",
+     "src": [
+      "CLAUDE"
+     ]
+    }
+   ],
+   "d": [],
+   "h": "merciful"
+  }
+ }
+};
+</script>
+<script>
+/* ---------- helpers (from js/common.js) ---------- */
+const $ = s => document.querySelector(s);
+const AI = "CLAUDE";
+const SRC_KEYS = Object.keys(SOURCES.sources).filter(k => k !== AI);
+const ALIAS = SOURCES.sourceAlias || {};
+const baseKey = id => ALIAS[id] ? ALIAS[id].to : id;
+const srcNum = id => SRC_KEYS.indexOf(baseKey(id)) + 1;
+const esc = t => t.replace(/"/g, "&quot;");
+const srcHref = id => "sources.html#src-" + srcNum(id);
+function srcPlain(id) {
+  if (ALIAS[id]) return esc(ALIAS[id].name);
+  if (SOURCES.sourceShort && SOURCES.sourceShort[id]) return esc(SOURCES.sourceShort[id]);
+  const d = document.createElement("div");
+  d.innerHTML = SOURCES.sources[id] || id;
+  d.querySelectorAll("a").forEach(a => a.remove());
+  return esc(d.textContent.replace(/\s*[,.:]?\s*$/, "").replace(/\s+/g, " ").trim());
+}
+const sortSrc = ids => [...new Set(ids || [])].sort((x, y) => (x === AI) - (y === AI) || srcNum(x) - srcNum(y));
+const AI_TITLE = "AI (Claude): not from a published source; verify before relying on it";
+const aiTag = '<span class="cite ai" title="' + AI_TITLE + '">AI</span>';
+function cite(ids) {
+  if (!ids || !ids.length) return "";
+  return "<sup>[" + sortSrc(ids).map(id => id === AI ? aiTag : ALIAS[id]
+    ? '<a class="cite ext" href="' + ALIAS[id].url + '" target="_blank" title="' + srcPlain(id) + '">' + srcNum(id) + "</a>"
+    : '<a class="cite" href="' + srcHref(id) + '" title="' + srcPlain(id) + '">' + srcNum(id) + "</a>").join(", ") + "]</sup>";
+}
+function srcLinks(ids) {
+  return sortSrc(ids).map(id => id === AI ? aiTag : ALIAS[id]
+    ? '<a class="cite ext" href="' + ALIAS[id].url + '" target="_blank">' + srcNum(id) + ". " + srcPlain(id) + "</a>"
+    : '<a class="cite" href="' + srcHref(id) + '">' + srcNum(id) + ". " + srcPlain(id) + "</a>").join("<br>");
+}
+const store = {
+  get(k) { try { return JSON.parse(localStorage.getItem("zf-themes:" + k)); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem("zf-themes:" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+/* ---------- study (from js/study.js, edit mode removed) ---------- */
+const GUR_DIGITS = "੦੧੨੩੪੫੬੭੮੯", FA_DIGITS = "۰۱۲۳۴۵۶۷۸۹";
+const digits = (n, set) => String(n).replace(/\d/g, d => set[d]);
+const state = { script: "g", word: null, active: 1 };
+let wordStack = [];
+const stanza = id => STUDY.stanzas.find(s => s.id === id);
+
+function renderText() {
+  const s = state.script, head = $("#head"), box = $("#verses");
+  head.className = "head " + s; head.dir = s === "f" ? "rtl" : "ltr";
+  head.innerHTML = (STUDY.head[s] || []).map(x => '<span class="line">' + x + "</span>").join("");
+  box.innerHTML = "";
+  STUDY.stanzas.forEach(st => {
+    const row = document.createElement("div");
+    row.className = "stanza"; row.dataset.id = st.id;
+    const body = document.createElement("div");
+    body.className = "body " + s; body.dir = s === "f" ? "rtl" : "ltr"; body.lang = s === "f" ? "fa" : "pa";
+    st.lines.forEach((line, i) => {
+      const l = document.createElement("span");
+      l.className = "line";
+      const units = [];
+      line.forEach(tok => {
+        const key = tok.p || tok.w, last = units[units.length - 1];
+        if (key && last && last.key === key) last.toks.push(tok); else units.push({ key, toks: [tok] });
+      });
+      units.forEach(u => {
+        const txt = u.toks.map(t => t[s]).filter(Boolean).join(" ");
+        if (!txt) return;
+        const w = document.createElement("span");
+        w.textContent = txt;
+        if (u.key && STUDY.words[u.key]) {
+          w.className = "w" + (STUDY.words[u.key].parts ? " ph" : "");
+          w.dataset.w = u.key;
+          w.addEventListener("mouseenter", () => showTip(w, u.key));
+          w.addEventListener("mouseleave", hideTip);
+          w.onclick = e => { e.stopPropagation(); wordStack = []; openWord(u.key, st.id); };
+        }
+        l.append(w, " ");
+      });
+      const num = document.createElement("span");
+      num.className = "num";
+      const last = i === st.lines.length - 1;
+      num.textContent = s === "g" ? (last ? "॥" + digits(st.id, GUR_DIGITS) + "॥" : "॥") : (last ? "(" + digits(st.id, FA_DIGITS) + ")" : "");
+      l.append(num);
+      body.append(l);
+    });
+    row.onclick = () => openStanza(st.id);
+    row.append(body);
+    box.append(row);
+  });
+  highlight();
+}
+
+function highlight() {
+  document.querySelectorAll(".stanza").forEach(r => r.classList.toggle("active", +r.dataset.id === state.active));
+  const top = wordStack.length ? wordStack[0] : state.word;
+  document.querySelectorAll(".w").forEach(w => w.classList.toggle("on", w.dataset.w === top));
+}
+
+/* hover tooltip: phrase meaning on top, then one row per level of breakdown */
+const tip = document.createElement("div");
+tip.id = "tip"; document.body.append(tip);
+function tipNode(key) {
+  const e = STUDY.words[key] || {}, fo = formsOf(key, state.active), f = state.script === "f";
+  return '<div class="tn"><div class="tn-l"><div class="tn-w ' + (f ? "f" : "g") + '"' + (f ? ' dir="rtl"' : "") + ">" + (f ? fo.f : fo.g) + "</div>" +
+    '<div class="tn-m">' + (e.h || "") + "</div></div>" +
+    (e.parts ? '<div class="tn-k">' + e.parts.map(p => tipNode(p.key)).join("") + "</div>" : "") + "</div>";
+}
+function showTip(el, key) {
+  const e = STUDY.words[key] || {};
+  tip.innerHTML = '<div class="tip-top">' + (e.h || "") + "</div>" +
+    (e.parts ? '<div class="tn-k tip-tree"' + (state.script === "f" ? ' dir="rtl"' : "") + ">" + e.parts.map(p => tipNode(p.key)).join("") + "</div>" : "");
+  tip.style.display = "block";
+  const r = el.getBoundingClientRect(), t = tip.getBoundingClientRect();
+  const left = Math.max(6, Math.min(window.innerWidth - t.width - 6, r.left + r.width / 2 - t.width / 2));
+  tip.style.left = left + "px";
+  tip.style.top = Math.max(6, r.top - t.height - 8) + "px";
+  tip.style.setProperty("--arrow", (r.left + r.width / 2 - left) + "px");
+}
+function hideTip() { tip.style.display = "none"; }
+$("#text").addEventListener("scroll", hideTip);
+
+/* Meaning */
+function openStanza(id) {
+  const st = stanza(id); if (!st) return;
+  state.active = id;
+  $("#sent-body").innerHTML = (st.translations || []).map(t =>
+    '<div class="card">' + t.lines.map(l => "<p>" + l + "</p>").join("") + '<div class="card-src">' + srcLinks(t.src) + "</div></div>").join("") +
+    (st.mnotes && st.mnotes.length ? '<ul class="wnotes">' + st.mnotes.map(x => "<li>" + x.text + " " + cite(x.src) + "</li>").join("") + "</ul>" : "");
+  highlight();
+}
+
+/* Dictionary */
+function formsOf(key, sid) {
+  let g = [], f = [];
+  const order = sid == null ? STUDY.stanzas : [stanza(sid)].concat(STUDY.stanzas).filter(Boolean);
+  order.some(st => st.lines.some(line => {
+    const toks = line.filter(t => t.p === key);
+    if (toks.length) { g = toks.map(t => t.g).filter(Boolean); f = toks.map(t => t.f).filter(Boolean); return true; }
+    return false;
+  }));
+  if (!g.length) order.some(st => st.lines.some(line => {
+    const i = line.findIndex(t => t.w === key); if (i < 0) return false;
+    for (let j = i; j < line.length && line[j].w === key; j++) { if (line[j].g) g.push(line[j].g); if (line[j].f) f.push(line[j].f); }
+    return true;
+  }));
+  if (!g.length && STUDY.words[key] && STUDY.words[key].parts)
+    STUDY.words[key].parts.forEach(p => { if (p.key) { const x = formsOf(p.key, sid); g.push(x.g); f.push(x.f); } });
+  return { g: g.join(" "), f: f.join(" ") };
+}
+const formLink = key => {
+  const fo = formsOf(key, state.active);
+  return '<a class="part" data-k="' + key + '"><span class="pg">' + fo.g + '</span> <span class="pf" dir="rtl">' + fo.f + "</span></a> " + (STUDY.words[key].h || "");
+};
+function partHTML(p) {
+  if (p.key) return "<li>" + formLink(p.key) + "</li>";
+  if (!p.g && !p.t) return '<li class="pnote">' + p.m + " " + cite(p.src) + "</li>";
+  return '<li><span class="pg">' + p.g + '</span> <span class="pf" dir="rtl">' + p.f + "</span> " + p.m + " " + cite(p.src) + "</li>";
+}
+function openWord(key, fromStanza) {
+  const w = STUDY.words[key]; if (!w) return;
+  state.word = key; if (fromStanza != null) state.active = fromStanza;
+  const fo = formsOf(key, state.active);
+  const parent = wordStack.length ? wordStack[wordStack.length - 1] : null;
+  $("#word-body").innerHTML =
+    (parent ? '<div class="up"><a class="back">↑ ' + formsOf(parent, state.active).g + "</a></div>" : "") +
+    '<div class="whead"><span class="wg">' + fo.g + '</span><span class="wf" dir="rtl" lang="fa">' + fo.f + "</span></div>" +
+    '<div class="wt"><span class="tag">' + (w.gr || "") + "</span></div>" +
+    (w.m || []).map(x => '<p class="wm">' + x.text + " " + cite(x.src) + "</p>").join("") +
+    (w.wb ? '<p class="wb">' + w.wb + " " + cite(w.wbsrc) + "</p>" : "") +
+    (w.parts && w.parts.length ? '<ul class="parts">' + w.parts.map(partHTML).join("") + "</ul>" : "") +
+    (w.d && w.d.length ? '<ul class="wnotes">' + w.d.map(x => "<li>" + x.text + " " + cite(x.src) + "</li>").join("") + "</ul>" : "");
+  $("#word-body").querySelectorAll("a.part").forEach(a => a.onclick = () => { wordStack.push(key); openWord(a.dataset.k); });
+  const back = $("#word-body a.back");
+  if (back) back.onclick = () => openWord(wordStack.pop());
+  $("#word-body").parentElement.scrollTop = 0;
+  highlight();
+}
+
+/* script toggle */
+function setScript(s) {
+  state.script = s;
+  document.querySelectorAll(".seg button").forEach(x => x.classList.toggle("on", x.dataset.script === s));
+  renderText(); store.set("script", s);
+}
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => setScript(b.dataset.script));
+
+/* resizable gutters */
+document.querySelectorAll("[data-axis]").forEach(g => {
+  g.addEventListener("pointerdown", e => {
+    e.preventDefault();
+    const axis = g.dataset.axis;
+    const target = g.dataset.target === "prev" ? g.previousElementSibling : g.nextElementSibling;
+    const sign = g.dataset.target === "prev" ? 1 : -1;
+    const parent = g.parentElement.getBoundingClientRect();
+    const limit = axis === "x" ? parent.width - 400 : parent.height - 80;
+    const start = axis === "x" ? e.clientX : e.clientY;
+    const rect = target.getBoundingClientRect();
+    const startSize = axis === "x" ? rect.width : rect.height;
+    g.setPointerCapture(e.pointerId);
+    g.classList.add("dragging"); document.body.classList.add("resizing");
+    const move = ev => {
+      const d = (axis === "x" ? ev.clientX : ev.clientY) - start;
+      const size = Math.max(axis === "x" ? 140 : 30, Math.min(limit, startSize + sign * d));
+      if (axis === "x") target.style.width = size + "px"; else { target.style.height = size + "px"; target.style.flex = "none"; }
+    };
+    const up = () => { g.classList.remove("dragging"); document.body.classList.remove("resizing"); g.removeEventListener("pointermove", move); g.removeEventListener("pointerup", up); };
+    g.addEventListener("pointermove", move); g.addEventListener("pointerup", up);
+  });
+});
+
+/* ---------- themes ---------- */
+const THEMES = [
+  { id: "lajvard", en: "Lajvard", fa: "لاجورد", desc: "lapis night, gold illumination, Nastaliq", focus: true },
+  { id: "kaghaz",  en: "Kāghaz",  fa: "کاغذ",   desc: "manuscript folio, jadval rules, vermilion rubrics, bayt", bayt: true },
+  { id: "kashi",   en: "Kāshi",   fa: "کاشی",   desc: "Isfahan tilework, cobalt and turquoise, flat and modern" },
+  { id: "laki",    en: "Lāki",    fa: "لاکی",   desc: "Qajar lacquer, oxblood glow, gold corners, Nastaliq", focus: true },
+  { id: "bagh",    en: "Bāgh",    fa: "باغ",    desc: "garden iwan on a water axis, saffron and pomegranate" },
+  { id: "khak",    en: "Khāk",    fa: "خاک",    desc: "earth and stone, gallery minimal, large type, bayt", bayt: true }
+];
+function setTheme(id) {
+  const t = THEMES.find(x => x.id === id) || THEMES[0];
+  document.body.dataset.theme = t.id;
+  document.body.classList.toggle("bayt", !!t.bayt);
+  document.body.classList.toggle("focus", !!t.focus);
+  document.querySelectorAll("#themes button").forEach(b => b.classList.toggle("on", b.dataset.t === t.id));
+  $("#theme-desc").innerHTML = "<b>" + t.en + "</b>" + t.desc;
+  hideTip(); store.set("theme", t.id);
+}
+THEMES.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.dataset.t = t.id; b.title = t.en + ": " + t.desc + " (key " + (i + 1) + ")";
+  b.innerHTML = '<span class="fa">' + t.fa + "</span>" + t.en;
+  b.onclick = () => setTheme(t.id);
+  $("#themes").append(b);
+});
+document.addEventListener("keydown", e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const n = +e.key; if (n >= 1 && n <= THEMES.length) setTheme(THEMES[n - 1].id);
+});
+
+/* ---------- start ---------- */
+setTheme(store.get("theme") || "lajvard");
+setScript(store.get("script") || "g");
+openStanza(1);
+openWord("kamal_karamat", 1);
+</script>
+</body>
+</html>

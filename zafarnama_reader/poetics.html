@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Zafarnama · Poetic Analysis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Noto+Naskh+Arabic:wght@400;600&family=Tiro+Gurmukhi&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<nav id="nav"><a href="index.html">Study</a><a href="poetics.html" class="on">Poetic Analysis</a><a href="sources.html">Sources</a></nav>
+<div id="app">
+
+  <div class="col" id="left">
+    <div class="panel">
+      <div class="ptitle">Controls</div>
+      <div class="scroll">
+        <div class="content controls">
+          <label><input type="checkbox" id="opt-color"> Colour syllables by length</label>
+          <div class="legend"><span class="syl-S">short</span> · <span class="syl-L">long</span></div>
+          <label><input type="checkbox" id="opt-divide"> Divide into syllables</label>
+          <div class="legend">syllables split by <b>-</b>, feet by <b>|</b>: ᴗ – – | ᴗ – – | ᴗ – – | ᴗ –</div>
+          <p class="ctl-note">The scansion is Claude's working, made from the Gurmukhi text: ?? check before relying on it. Lines marked ?? don't fit the metre as printed.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="prev"></div>
+
+  <div class="col" id="center">
+    <div class="toolbar"><span class="tb-label">ਗੁਰਮੁਖੀ</span></div>
+    <div id="text" class="poetics"></div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="next"></div>
+
+  <div class="col" id="right">
+    <div class="panel">
+      <div class="ptitle">The Metre</div>
+      <div class="scroll">
+        <div class="content metre-bg">
+
+<h3>The Poetic Meter</h3>
+<p>Its full name in Persian prosody is <i>mutaqārib-i muthamman-i maḥdhūf</i> (“the shortened eight-foot mutaqārib”). Its unit is the foot <i>faʿūlun</i>, short-long-long, said three times, followed by a cut-down last foot <i>faʿal</i>, short-long:</p>
+<p class="pattern"><b>ᴗ – – | ᴗ – – | ᴗ – – | ᴗ –</b></p>
+<p>Every line has eleven syllables in this pattern, and the two lines of each couplet rhyme with each other (aa, bb, cc…). A long poem built from such rhyming couplets is called a <i>masnavī</i>.</p>
+<p>The pattern of long and short syllables is fixed and every line has to fit the pattern. But there is some flexibility in how syllables are counted:</p>
+<ul>
+<li><b>Long syllables.</b> A syllable is long if it has a long vowel (ā, ī, ū, o, au) or ends in a consonant, as in <i>kar</i>.</li>
+<li><b>Short syllables.</b> A syllable is short only if it has a short vowel (a, i, u) standing open, as in <i>ka</i>.</li>
+<li><b>Overlong syllables count as long plus short.</b> A long vowel followed by a consonant (<i>māt</i>, <i>dūst</i>), or a short vowel followed by two consonants (<i>ast</i>), fills a long beat and an extra short one. That’s where the light vowel in ਅਸਤੁ may come from. Couplet 1 shows the rule at work: <i>ka-mā-le | ka-rā-mā | t-qā-im | ka-rīm</i>. The overlong <i>māt</i> supplies the short beat that starts the third foot.</li>
+<li><b>Some syllables can count either way:</b>
+<ul>
+<li>the iẓāfat (<i>-e/-i</i>), the Persian “of”</li>
+<li>the “and” (<i>-o/-u</i>)</li>
+<li>short words like <i>ki</i> and <i>chu</i></li>
+<li>some final vowels</li>
+</ul></li>
+<li><b>The last syllable of a line is free.</b> Whatever falls there counts as long.</li>
+</ul>
+<p>Poets lean heavily on these, which is partly why the text has so many <i>-o</i> “and”s. At other places, vowels can drop where words meet, to match the meter, as when the <i>a</i> of <i>ast</i> disappears after a vowel.</p>
+<p>The meter matters for three practical reasons:</p>
+<ol>
+<li><b>It explains spellings that look odd.</b> Several features of the Gurmukhi text are the meter showing through: the shortened ਬਖ਼ਸ਼ਿੰਦ for <i>bakhshanda</i> (“bestower”), the many attached “and”s, and the Arabic “the” (<i>-ul</i>) placed before Persian words in ਗ਼ਰੀਬੁਲ ਪ੍ਰਸਤੋ and ਗ਼ਨੀਮੁਲ ਗੁਦਾਜ਼, which supplies a syllable the line needs.</li>
+<li><b>It helps recover the text.</b> Where versions of the Zafarnama disagree, the reading that scans is usually the better one. A recent study of 38 manuscripts finds that nearly a third of the verses in current printed editions have serious defects, including broken meters and missing rhymes, and uses the meter to correct them. (<a href="https://papers.aarweb.org/node/107042" target="_blank">Harpreet Singh, AAR</a>)</li>
+<li><b>It sometimes settles grammar, and so meaning.</b> Persian script usually leaves the iẓāfat (“of”) unwritten, so whether two words are joined by “of” or fused into one compound can be unclear. The meter can decide it: in ਸਾਹਿਬ ਦਿਆਰ (couplet 7) there is no room for a linking vowel, so the words form a single compound, <i>ṣāḥib-diyār</i>, “Master of the lands”.</li>
+</ol>
+<p>The meter does not decide meaning by itself: it tells us which sounds are present, not which sense the poet intended. But it narrows the possibilities, and for a text that survives only in copies that differ from each other, it is one of the most reliable tools we have. (The scansions of individual Zafarnama lines given here are this study’s own working. ??)</p>
+
+<h3>Its Usage</h3>
+<p>The poetic meter used for the Zafarnama is called <i>mutaqārib</i>. In Persian it was the meter of epic: poems about heroes, war and kings, and later poems of advice to rulers.</p>
+<p>This poetic meter was most prominently used in the <i>Shāhnāma</i> (“Book of Kings”), an epic poem written by a Persian poet named Firdausī (also spelled Ferdowsi; c. 940–1020), completed around 1010. It is regarded as the national epic of Iran: the story of the kings and heroes of Iran from the creation of the world to the Arab conquest in the 7th century, in about 50,000 couplets. The <i>Shāhnāma</i> is about war, kingship and how a ruler should behave. At its centre is the idea of <i>farr</i>, a divine glory that makes a king legitimate. A king keeps it only as long as he rules justly; when he grows proud or unjust he loses it, and his rule collapses. Power in the poem is never permanent, and the fall of kings is one of its constant themes. (<a href="https://asia.si.edu/?p=12190" target="_blank">Smithsonian</a>, <a href="https://www.worldhistory.org/shahnameh" target="_blank">World History Encyclopedia</a>)</p>
+<p>The relation to the <i>Shāhnāma</i> is particularly relevant as Guru Gobind Singh directly references Firdausī in couplet 80, then gives a line of his in the poem’s own meter:</p>
+<ul>
+<li>ਚਿ ਖ਼ੁਸ਼ ਗੁਫ਼ਤ ਫ਼ਿਰਦੌਸੀਏ ਖ਼ੁਸ਼ ਜ਼ੁਬਾ ॥ ਸ਼ਿਤਾਬੀ ਬਵਦ ਕਾਰਿ ਆਹਰਮਨਾ ॥</li>
+<li>“How well the sweet-tongued Firdausī said: haste is the work of devils.” (<i>Āharman</i>, Ahriman, is the evil spirit of Zoroastrian belief, the devil of the <i>Shāhnāma</i>.)</li>
+</ul>
+<p>The line is a close echo rather than an exact quotation. In the <i>Shāhnāma</i> it reads: “Haste and evil are the work of Ahriman; they bring regret to the soul and pain to the body” (<i>shitāb o badī kār-i āharman ast</i>). (<a href="https://ganjoor.net/ferdousi/shahname/siavosh/sh11#bn151" target="_blank">Ganjoor, Shāhnāma, story of Siyāvash, part 11, couplet 151</a>)</p>
+<p>In the <i>Shāhnāma</i>, these words come at the darkest moment of the story of Siyāvash. Siyāvash, an Iranian prince known for his innocence, has taken refuge at the court of Afrāsiyāb, the king of Iran’s enemy Turān, and married his daughter. Afrāsiyāb’s brother, jealous of him, poisons the king’s mind with lies, and Afrāsiyāb orders Siyāvash killed. A young courtier, Pīlsam, pleads with the king: haste is the work of Ahriman; imprison him rather than kill him, and decide when your anger has cooled. The king does not listen. Siyāvash is beheaded, and his murder sets off the long war in which Afrāsiyāb is finally destroyed. (<a href="https://ganjoor.net/ferdousi/shahname/siavosh/sh11" target="_blank">Ganjoor</a>)</p>
+<p>The parallel is pointed. Just before couplet 80, the Zafarnama asks what manliness there is in killing four children (couplet 78). ?? Read against the <i>Shāhnāma</i>, the Guru casts Aurangzeb as a king who acts in haste on deceitful counsel and sheds innocent blood, and reminds him how such kings end.</p>
+<p>After the writing of Firdausī’s epic, mutaqārib became the standard meter for heroic and martial poetry, and later poets who wrote in the <i>Shāhnāma</i>’s style used it. (<a href="https://shahnameh.fitzmuseum.cam.ac.uk/literary" target="_blank">Fitzwilliam Museum</a>) It was also used in the following:</p>
+<ul>
+<li>Asadī Tūsī’s <i>Garshāspnāma</i> (completed 1066), the first of many epics imitating the <i>Shāhnāma</i>: the adventures of the hero Garshāsp, an ancestor of the <i>Shāhnāma</i>’s great hero Rustam. (<a href="https://en.wikipedia.org/wiki/Garshasp-nama" target="_blank">Wikipedia</a>)</li>
+<li>Niẓāmī Ganjavī’s <i>Iskandarnāma</i> (completed c. 1194), the life of Alexander the Great told in two parts, which presents him as “the ideal king, a philosopher and a prophet” and a model of wise rule. (<a href="https://iranicaonline.org/articles/eskandar-nama-of-nezami" target="_blank">Encyclopaedia Iranica</a>)</li>
+<li>Amīr Khusrau of Delhi’s <i>Āʾīna-yi Iskandarī</i> (1299), his answer to Niẓāmī’s poem, which brought the form into Indo-Persian literature. ?? (meter to be confirmed)</li>
+</ul>
+<p>It also became the meter of moral advice to rulers. Saʿdī’s <i>Būstān</i> (“The Orchard”, 1257), by the poet Saʿdī of Shiraz (c. 1210–1291), is a classic “mirror for princes”: a book of verse instruction for rulers. Its ten chapters each take a virtue (justice, kindness, love, humility, contentment, gratitude and others), and its first chapter is on justice and the right conduct of government. (<a href="https://www.iranicaonline.org/?p=10411" target="_blank">Encyclopaedia Iranica</a>) The Zafarnama draws on it directly. Its best-known couplet, 22, is adapted almost word for word from that first chapter of the <i>Būstān</i>:</p>
+<ul>
+<li>Zafarnama 22: ਚੁ ਕਾਰ ਅਜ਼ ਹਮਹ ਹੀਲਤੇ ਦਰ ਗੁਜ਼ਸ਼ਤ ॥ ਹਲਾਲ ਅਸਤੁ ਬੁਰਦਨ ਬ ਸ਼ਮਸ਼ੇਰ ਦਸਤ ॥ “When the matter has passed beyond every other means, it is lawful to take the sword in hand.”</li>
+<li><i>Būstān</i>, chapter 1: <i>chu dast az hama hīlatī dar gusast, halāl ast burdan ba shamshīr dast</i> (“when the hand has let go of every other means…”). Saʿdī used the same line in his <i>Gulistān</i>. (<a href="https://ganjoor.net/t6e?p=10247" target="_blank">Ganjoor, Būstān</a>; <a href="https://ganjoor.net/?p=41486" target="_blank">Ganjoor, Gulistān</a>; <a href="https://en.wikipedia.org/wiki/Zafarnama_(letter)" target="_blank">Wikipedia</a>)</li>
+</ul>
+<p>These relationships to other Persian literary works are relevant context, because the meter alone tells an educated Persian reader that this letter, addressed to an emperor, is in the register of the <i>Shāhnāma</i> and the <i>Būstān</i>. The form both invokes their themes of just kingship, broken oaths and the fall of unjust rulers in the high language of Persian kingship, and rebukes Aurangzeb for the broken oaths of his commanders, the attack on the Guru’s forty men at Chamkaur, and the killing of the Guru’s sons. The Guru addresses the emperor in the emperor’s own literary tradition, and judges him by its standards.</p>
+<p class="src-note">From the introduction “Zafarnama: Literary Context, Metre and Gurmukhi Text” (Harriet, 2026).</p>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script src="data/sources.js"></script>
+<script src="data/meter.js"></script>
+<script src="js/common.js"></script>
+<script src="js/poetics.js"></script>
+</body>
+</html>

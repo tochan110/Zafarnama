@@ -1,0 +1,201 @@
+/* Zafarnama study: one stylesheet, always dark (no light theme, no switch). */
+:root {
+  color-scheme: dark;
+  --bg: #161616;        /* page */
+  --panel: #1b1b1b;     /* nav */
+  --card: #242424;      /* notes, inputs */
+  --active: #222;       /* active stanza */
+  --line: #333;         /* borders */
+  --line-soft: #262626; /* separators between rows */
+  --gutter: #2a2a2a;
+  --gutter-hi: #555;
+  --text: #ddd;
+  --strong: #f2f2f2;
+  --muted: #9a9a9a;
+  --faint: #707070;
+  --hl: #4d3f14;        /* text a hovered note refers to */
+  --hit: #3d3520;       /* highlighted source */
+  --ui: Arial, Helvetica, sans-serif;  /* tabs, labels, controls */
+  --bar: 32px;          /* height of every panel title bar */
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body {
+  display: flex; flex-direction: column;
+  font-family: "Cormorant", Georgia, "Times New Roman", "Tiro Gurmukhi", serif;
+  font-size: 17.5px; line-height: 1.5; font-weight: 500; color: var(--text); background: var(--bg);
+}
+a { color: var(--text); }
+::selection { background: #3a4a5a; }
+* { scrollbar-color: #444 var(--bg); }
+
+/* ---------- nav ---------- */
+#nav { flex: none; display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: var(--panel); }
+#nav a { font-family: var(--ui); font-size: 13px; padding: 6px 16px; border-right: 1px solid var(--line); color: var(--muted); text-decoration: none; }
+#nav a:hover { color: var(--strong); }
+#nav a.on { background: var(--bg); color: var(--strong); font-weight: 600; box-shadow: inset 0 -2px 0 var(--strong); }
+
+/* ---------- study layout ---------- */
+#app { flex: 1; min-height: 0; display: flex; width: 100vw; overflow: hidden; }
+.col { display: flex; flex-direction: column; overflow: hidden; min-width: 140px; }
+#left  { width: 26%; flex: none; }
+#center{ flex: 1; min-width: 240px; }
+#right { width: 28%; flex: none; }
+
+.panel { display: flex; flex-direction: column; overflow: hidden; min-height: 60px; }
+#word  { flex: 1; }
+#right > .panel { flex: 1; }
+
+.scroll { flex: 1; overflow: auto; }
+.content { padding: 12px 14px; }
+.ptitle { flex: none; height: var(--bar); display: flex; align-items: center; padding: 0 14px; font-family: var(--ui); font-size: 13px; font-weight: 600; color: var(--muted); background: var(--gutter); }
+
+.gutter-x { width: 5px; flex: none; cursor: col-resize; background: var(--gutter); }
+.gutter-x:hover, .dragging { background: var(--gutter-hi); }
+body.resizing { user-select: none; }
+
+/* ---------- center ---------- */
+.toolbar { flex: none; height: var(--bar); display: flex; align-items: center; justify-content: flex-end; padding: 0 10px; background: var(--gutter); }
+
+#text { flex: 1; overflow: auto; padding: 16px 8px 40px; }
+.head { text-align: center; padding: 0 0 12px; border-bottom: 1px solid var(--line-soft); color: var(--muted); }
+.head.g .line { font-size: 19px; line-height: 1.8; }
+.head.f .line { font-size: 21px; line-height: 2.1; }
+.stanza { cursor: pointer; padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+.stanza.active { background: var(--active); }
+.stanza .body { text-align: center; }
+.line { display: block; }
+.g .line { font-family: "Tiro Gurmukhi", "Gurmukhi MN", serif; font-size: 22px; line-height: 1.9; }
+.f .line { font-family: "Noto Naskh Arabic", "Geeza Pro", "Tahoma", serif; font-size: 24px; line-height: 2; }
+.w { cursor: pointer; padding: 0 1px; }
+.w:hover { text-decoration: underline; }
+.w.ph { border-bottom: 1px dotted #777; }
+.num { color: var(--faint); }
+
+/* ---------- citations ---------- */
+sup { font-size: 13px; color: var(--muted); }
+sup a.cite { color: var(--muted); text-decoration: none; }
+sup a.cite:hover { color: var(--strong); text-decoration: underline; }
+
+/* ---------- Notes: one block per note, side border on a gray background ---------- */
+.note { background: #222; border-left: 3px solid #4a4a4a; padding: 8px 10px; margin: 0 0 10px; }
+.note.has-at:hover { border-left-color: #b89a3e; }
+.tk.nh, .sp.nh { background: var(--hl); color: var(--strong); }
+.tk.nh { box-shadow: 1px 0 0 var(--hl), -1px 0 0 var(--hl); }   /* covers the 1px padding of the word, so no seam */
+.at-bad { font-family: var(--ui); font-size: 12px; color: #ff8a8a; margin-top: 6px; }
+.ed-at { flex: 1; font-family: var(--ui); font-size: 12px; padding: 2px 6px; background: var(--bg); color: var(--text); border: 1px solid #444; }
+
+/* ---------- Dictionary ---------- */
+.wg { font-family: "Tiro Gurmukhi", "Gurmukhi MN", serif; font-size: 26px; color: var(--strong); }
+.whead { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+.wf { display: inline-block; font-family: "Noto Naskh Arabic", "Geeza Pro", serif; font-size: 24px; text-align: left; color: var(--strong); }
+.wt { margin: 4px 0 2px; }
+.tag { display: inline-block; font-family: var(--ui); font-size: 12px; color: #cfcfcf; background: #333; padding: 2px 8px; border-radius: 3px; }
+.wm { margin: 10px 0 0; font-weight: 600; color: var(--strong); }
+.wm + .wm { margin-top: 4px; }
+.wm sup { font-weight: normal; }
+.wnotes { margin: 10px 0 0; padding-left: 18px; color: var(--muted); font-size: 16px; }
+.wnotes li { margin: 0 0 6px; }
+.wnotes li::marker { color: var(--faint); }
+.pg { font-family: "Tiro Gurmukhi", serif; font-size: 17px; }
+.pf { font-family: "Noto Naskh Arabic", "Geeza Pro", serif; font-size: 17px; color: #bbb; }
+a.part { cursor: pointer; color: inherit; text-decoration: none; border-bottom: 1px solid #555; }
+a.part:hover { border-bottom-color: var(--strong); }
+.pnote { font-style: italic; color: var(--muted); }
+.parts { list-style: none; margin: 10px 0 4px; padding: 6px 0 6px 10px; border-left: 2px solid var(--line); font-size: 16px; }
+.parts li { margin: 3px 0; }
+.wb { margin: 6px 0 0; font-family: "Cormorant", "Tiro Gurmukhi", "Noto Naskh Arabic", Georgia, serif; font-size: 17px; }
+.up { font-size: 15px; margin-bottom: 6px; }
+.up a { cursor: pointer; color: var(--muted); }
+
+/* ---------- Sources ---------- */
+#sources-view { flex: 1; overflow: auto; padding: 16px 24px 40px; }
+#source-list { margin: 0; padding-left: 0; list-style: none; max-width: 900px; }
+#source-list li { display: grid; grid-template-columns: 44px 1fr; padding: 8px 6px; border-bottom: 1px solid var(--line-soft); }
+#source-list li .n { color: var(--muted); }
+#source-list li.hit { background: var(--hit); }
+#source-list a { color: #bbb; }
+
+/* ---------- word tooltip (always above the word) ---------- */
+#tip { display: none; position: fixed; z-index: 10; pointer-events: none; max-width: 720px;
+  background: #2b2b2b; border: 1px solid #444; padding: 6px 12px; box-shadow: 0 4px 14px rgba(0,0,0,.5);
+  font-size: 18px; line-height: 1.35; color: var(--text); text-align: center; }
+#tip::after { content: ""; position: absolute; top: 100%; left: var(--arrow, 50%); margin-left: -6px;
+  border: 6px solid transparent; border-top-color: #444; }
+.tip-top { font-weight: 600; color: var(--strong); padding: 0 10px 5px; }
+.tn-k { display: flex; align-items: stretch; border-top: 1px solid #484848; }
+.tip-tree { margin: 0 -12px -6px; }
+.tn { flex: 1 1 auto; display: flex; flex-direction: column; }
+.tn + .tn { border-left: 1px solid #484848; }
+.tn[dir="rtl"] + .tn, [dir="rtl"] > .tn + .tn { border-left: none; border-right: 1px solid #484848; }
+.tn-l { padding: 4px 10px 5px; white-space: nowrap; }
+.tn-w.g { font-family: "Tiro Gurmukhi", "Gurmukhi MN", serif; font-size: 18px; color: var(--strong); line-height: 1.4; }
+.tn-w.f { font-family: "Noto Naskh Arabic", "Geeza Pro", serif; font-size: 19px; color: var(--strong); line-height: 1.5; }
+.tn-m { font-size: 15px; color: #bbb; }
+
+/* ---------- edit mode ---------- */
+#ed-bar { margin-left: auto; display: flex; align-items: center; gap: 10px; padding: 0 10px; font-family: var(--ui); font-size: 12px; color: var(--muted); }
+#ed-bar button, #ed-add-note, #ed-add-wnote, .ed-del { font-family: var(--ui); font-size: 12px; padding: 2px 10px; border: 1px solid #555; background: var(--bg); color: var(--text); cursor: pointer; }
+body.editing #ed-btn { background: #ddd; color: #161616; border-color: #ddd; }
+.ed-only { display: none; }
+body.editing .ed-only { display: inline-flex; }
+body.editing p.ed-only { display: block; }
+#ed-add-note, #ed-add-wnote { margin-left: auto; }
+#ed-add-note:disabled, #ed-add-wnote:disabled { opacity: .4; cursor: default; }
+body.editing .ed { outline: 1px dashed #555; outline-offset: 2px; cursor: text; min-width: 2em; display: inline-block; }
+body.editing p.ed, body.editing div.ed { display: block; }
+body.editing .ed:focus { outline: 1px solid #b89a3e; background: #1f1f1f; }
+.ed-tools { gap: 6px; align-items: center; margin-top: 4px; width: 100%; }
+.ed-src { flex: 1; font-family: var(--ui); font-size: 12px; padding: 2px 6px; background: var(--bg); color: var(--text); border: 1px solid #444; }
+.wh { font-size: 14px; color: var(--muted); margin: 4px 0 0; }
+.cite.ai { color: var(--muted); font-family: var(--ui); font-size: 10px; letter-spacing: .03em; cursor: help; }
+.ed-del-sm { padding: 0 6px; font-size: 11px; margin-left: 4px; vertical-align: middle; font-weight: normal; }
+body.editing .wm .ed-only { display: inline-block; }
+
+/* ---------- Poetic Analysis ---------- */
+.poetics .stanza { cursor: default; }
+.syl-S { color: #9fd3ff; }          /* short syllable: light blue */
+.syl-L { color: #ffa3a3; }          /* long syllable: light red */
+.poetics .dash, .poetics .foot { color: var(--faint); padding: 0 1px; }
+.poetics .foot { padding: 0 6px; }
+.noscan { font-family: var(--ui); font-size: 12px; color: var(--muted); cursor: help; }
+.controls label { display: block; font-family: var(--ui); font-size: 14px; margin: 12px 0 4px; cursor: pointer; }
+.controls .legend { font-family: var(--ui); font-size: 12px; color: var(--muted); margin-left: 22px; }
+.controls .legend .syl-S, .controls .legend .syl-L { font-weight: 600; }
+.ctl-note { font-family: var(--ui); font-size: 12px; color: var(--faint); margin-top: 20px; }
+.tb-label { font-family: var(--ui); font-size: 13px; color: var(--muted); padding: 1px 10px; }
+.metre-bg h3 { font-size: 20px; margin: 14px 0 6px; color: var(--strong); }
+.metre-bg h3:first-child { margin-top: 0; }
+.metre-bg .pattern { text-align: center; font-size: 22px; }
+.metre-bg ul, .metre-bg ol { padding-left: 22px; }
+.metre-bg .src-note { font-size: 14px; color: var(--muted); font-style: italic; }
+
+.um { color: var(--faint); }
+.vtag { font-family: var(--ui); font-size: 11px; color: var(--faint); text-align: center; }
+.stanza.extra { background: rgba(255,255,255,.03); cursor: default; }
+.stanza.extra[data-id] { cursor: pointer; }
+.stanza.extra.active { background: var(--active); }
+
+#vnote { font-size: 11.5px; line-height: 1.45; color: var(--faint); margin: 2px 0 6px; }
+#vnote:empty { display: none; }
+/* ---------- translations under each couplet ---------- */
+.mean { max-width: 640px; margin: 6px auto 2px; padding: 6px 4px 0; border-top: 1px solid var(--line-soft); text-align: left; font-family: "Cormorant", Georgia, serif; font-size: 17px; line-height: 1.45; color: var(--muted); }
+.mean .tr { margin: 0; }
+.mean .trsep { width: 30%; margin: 8px auto; border: none; border-top: 1px solid var(--line); }
+.mean .tl { display: block; }
+.mean .tr.g { font-family: "Tiro Gurmukhi", serif; font-size: 15.5px; }
+.mean .tr sup { font-family: var(--ui); font-size: 10px; }
+.mean .tr sup a { color: var(--faint); }
+body.editing .mean .tl.ed { display: block; }
+body.editing .mean .tl.ed:last-of-type { display: inline-block; }
+.mean .tl:last-of-type { display: inline; }
+
+/* ---------- edition chooser and difference shading ---------- */
+#vsrc { margin: 6px 0 2px; font-size: 12px; }
+#vsrc a { color: var(--muted); }
+.tk.d1 { color: #f0a8a8; }                 /* one other edition differs: pale red text */
+.tk.d2 { color: #ff5a5a; }                 /* two differ */
+.tk.d3 { color: #ff2020; }                 /* three or more */
+.dkey { font-size: 11.5px; color: var(--faint); margin: 0 0 4px 21px; line-height: 1.6; }
+.dkey .tk { padding: 0 3px; font-weight: 600; }

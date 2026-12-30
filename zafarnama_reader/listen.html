@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Zafarnama · Listen and Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Cormorant+Garamond:wght@600&family=Noto+Naskh+Arabic:wght@400;600&family=Noto+Nastaliq+Urdu:wght@400;600&family=Tiro+Gurmukhi&family=Vazirmatn:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/shab.css">
+<style>
+#listen-bar { flex: none; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px 14px; background: var(--panel); border-bottom: 1px solid var(--line); font: 13px var(--ui); color: var(--text); }
+#listen-bar button, #listen-bar label { color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 7px 10px; cursor: pointer; }
+#listen-bar button:hover, #listen-bar label:hover { border-color: var(--gold); }
+#listen-bar input[type=range] { flex: 1 1 150px; min-width: 100px; accent-color: var(--gold); }
+#listen-bar input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#listen-bar select { color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 7px; font: inherit; }
+.listen-credit { flex: 1 0 100%; font-size: 11px; color: var(--muted); line-height: 1.4; margin-top: -2px; }
+.listen-credit a { color: var(--clay); text-decoration: none; }
+#text .body .line, #text .head .line { cursor: pointer; }
+.right-tabs { display: flex; gap: 6px; }
+.right-tabs button, .picture-actions button, .picture-actions label { font: 12px var(--ui); cursor: pointer; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 5px 9px; }
+.right-tabs button[aria-selected="true"] { border-color: var(--clay); color: var(--strong); }
+#picture-panel[hidden], #notes-scroll[hidden] { display: none; }
+#picture-panel { overflow: auto; padding: 14px 16px; font: 13px var(--ui); }
+#picture-panel p { color: var(--muted); }
+#picture-image { display: block; width: 100%; max-height: 65vh; object-fit: contain; margin: 12px auto; }
+#picture-image[hidden] { display: none; }
+.picture-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.picture-actions input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.picture-actions select { max-width: 100%; color: var(--text); background: var(--card); border: 1px solid var(--line); padding: 5px; }
+.picture-actions button:disabled { opacity: .5; cursor: default; }
+/* Adapt the design snapshots to the live study reader's layout. */
+body[data-theme="themes1"], body[data-theme="themes2"], body[data-theme="themes3"], body[data-theme="themes4"] {
+  color-scheme: light; --side: #e4d6b3; --title: #efe3c6; --card: #f5ecd5;
+  --text: #2b1d10; --strong: #1b1107; --muted: #6d583c; --faint: #806c50;
+  --line: #c4ae80; --line-soft: #dccca7; --gutter: #bfa979; --gutter-hi: #8d7444;
+  --clay: #893b2c; --clay-dim: #a18c7f80; --paper: #f5ecd5; --paper-sel: #e8d8b9;
+  --ink: #4a3324; --ink-strong: #2b1d10; --ink-muted: #6d583c; --ink-faint: #806c50; --ink-line: #dccca7;
+}
+body[data-theme="themes1"] { --panel: #cbb88b; --ground: #e4d6b3; --gold: #a98035; --rule: 4px double #a98035; }
+body[data-theme="themes2"] { --panel: #cbb88b; --ground: #143a2d; --gold: #cfa64e; --rule: 8px solid #143a2d; }
+body[data-theme="themes3"] { --panel: #0b1736; --ground: #12265a; --gold: #d9b45c; --rule: 6px double #d9b45c; }
+body[data-theme="themes4"] { --panel: #0a1430; --ground: #0e1a3a; --gold: #c9a75b; --rule: 1px solid #c9a75b99; --paper: #f6efdc; }
+body[data-theme="themes1"] #nav a, body[data-theme="themes2"] #nav a { color: #5e4a30; }
+body[data-theme="themes1"] #nav a.on, body[data-theme="themes2"] #nav a.on { color: #1b1107; }
+body[data-theme="themes3"] #nav a, body[data-theme="themes4"] #nav a { color: #a9b5d6; }
+body[data-theme="themes3"] #nav a.on, body[data-theme="themes4"] #nav a.on { color: #f3e9cf; }
+body[data-theme="themes1"] #listen-bar, body[data-theme="themes2"] #listen-bar { background: #cbb88b; }
+body[data-theme="themes3"] #listen-bar, body[data-theme="themes4"] #listen-bar { background: #e4d6b3; }
+body[data-theme="themes2"] #text .head, body[data-theme="themes3"] #text .head, body[data-theme="themes4"] #text .head { background: var(--ground); color: #e6c779; }
+body[data-theme="themes2"] #text .head .line, body[data-theme="themes3"] #text .head .line, body[data-theme="themes4"] #text .head .line { color: #e6c779; }
+body[data-theme="themes3"] #center { background-image: repeating-linear-gradient(45deg, transparent 0 16px, #d9b45c20 17px 18px, transparent 19px 34px), repeating-linear-gradient(-45deg, transparent 0 16px, #d9b45c20 17px 18px, transparent 19px 34px); }
+body[data-theme="themes4"] #center { background-image: repeating-linear-gradient(45deg, transparent 0 25px, #d9b45c0d 26px 27px, transparent 28px 52px); }
+body[data-theme="themes1"] #left, body[data-theme="themes1"] #right, body[data-theme="themes2"] #left, body[data-theme="themes2"] #right, body[data-theme="themes3"] #left, body[data-theme="themes3"] #right, body[data-theme="themes4"] #left, body[data-theme="themes4"] #right { color: var(--text); }
+#listen-bar .toggle { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+#listen-status { flex: 1 0 100%; color: var(--muted); font-size: 12px; }
+body.hide-meanings #text .mean { display: none; }
+#text::after { content: ""; display: block; height: 50vh; background: var(--paper); }
+#text .stanza:last-child { margin-bottom: 0; }
+#text .playback-line { background: #e8d397; border-radius: 3px; box-shadow: 0 0 0 3px #e8d397; }
+#text .playback-stanza { box-shadow: inset 3px 0 0 var(--gold); }
+@media (max-width: 700px) { #listen-bar { gap: 5px; padding: 6px; } #left, #right { width: 22%; min-width: 100px; } #center { min-width: 180px; } }
+</style></head>
+<body>
+<nav id="nav"><a href="index.html" class="on">Study</a><a href="poetics.html">Poetic Analysis</a><a href="sources.html">Sources</a></nav>
+<div id="listen-bar" aria-label="Audio playback">
+  <button id="listen-play" type="button">Play</button>
+  <span id="listen-time">0:00 / 0:00</span>
+  <input id="listen-seek" type="range" min="0" max="1000" value="0" aria-label="Audio position">
+  <label class="toggle"><input id="listen-follow" type="checkbox" checked> Follow</label>
+  <label class="toggle"><input id="listen-meanings" type="checkbox" checked> Teeka / translations</label>
+  <label for="listen-theme">Theme</label><select id="listen-theme" aria-label="Theme"><option value="shab">Themes 5 · Shab</option><option value="themes1">Themes · Kāghaz</option><option value="themes2">Themes 2 · Sabz</option><option value="themes3">Themes 3 · Lajvard</option><option value="themes4">Themes 4 · Shab</option></select>
+  <label>Choose cues JSON<input id="listen-file" type="file" accept=".json,application/json"></label>
+  <div class="listen-credit">Bhai Saudagar Singh | Youtube Channel: SARBLOH ⚔️, @ਸਰਬਲੋਹ <a href="https://youtu.be/vg0OF1LoaLw" target="_blank" rel="noopener noreferrer" aria-label="Open the YouTube video">↗</a></div>
+  <span id="listen-status" role="status">Loading cues…</span>
+</div>
+<audio id="listen-audio" src="../ZAFARNAMA.m4a" preload="metadata"></audio>
+<div id="app">
+
+  <div class="col" id="left">
+    <div class="panel" id="search-panel">
+      <div class="ptitle">Search</div>
+      <div class="search-box"><input id="stanza-search" type="search" autocomplete="off" spellcheck="false" aria-label="Search the text and translations" placeholder="Search text and translations"></div>
+      <div class="search-results" id="search-results"></div>
+      <div class="sr-only" id="search-status" role="status" aria-live="polite"></div>
+    </div>
+    <div class="panel" id="word">
+      <div class="ptitle">Dictionary</div>
+      <div class="scroll">
+        <div class="content" id="word-body"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="prev"></div>
+
+  <div class="col" id="center">
+    <div id="text"></div>
+  </div>
+
+  <div class="gutter-x" data-axis="x" data-target="next"></div>
+
+  <div class="col" id="right">
+    <div class="panel">
+      <div class="ptitle right-tabs" role="tablist" aria-label="Right panel">
+        <button id="notes-tab" type="button" role="tab" aria-selected="true" aria-controls="notes-scroll">Notes</button>
+        <button id="pictures-tab" type="button" role="tab" aria-selected="false" aria-controls="picture-panel">Pictures</button>
+      </div>
+      <div class="scroll" id="notes-scroll" role="tabpanel" aria-labelledby="notes-tab">
+        <div class="content" id="notes"></div>
+      </div>
+      <div id="picture-panel" role="tabpanel" aria-labelledby="pictures-tab" hidden>
+        <p id="picture-selection">Click a line to select it, then add a picture.</p>
+        <div class="picture-actions"><label>Open pictures folder<input id="picture-folder" type="file" webkitdirectory multiple></label></div>
+        <p>Put images in <strong>zafarnama_reader/listen_pictures</strong>, then open that folder here.</p>
+        <div class="picture-actions"><select id="picture-choice" aria-label="Picture for selected line" disabled><option value="">Choose a picture</option></select><button id="picture-assign" type="button" disabled>Assign picture</button><button id="picture-remove" type="button" disabled>Remove assignment</button></div>
+        <p id="picture-message" role="status">Open the pictures folder to browse your images.</p>
+        <img id="picture-image" alt="Picture for a line" hidden>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<dialog class="settings-dialog" id="text-settings-dialog" aria-labelledby="text-settings-title">
+  <div class="dialog-head"><h2 id="text-settings-title">Main text</h2><button class="dialog-close" type="button" aria-label="Close main text settings">×</button></div>
+  <div id="text-settings"></div>
+</dialog>
+<dialog class="settings-dialog" id="translation-settings-dialog" aria-labelledby="translation-settings-title">
+  <div class="dialog-head"><h2 id="translation-settings-title">Translations</h2><button class="dialog-close" type="button" aria-label="Close translation settings">×</button></div>
+  <div id="translation-settings"></div>
+</dialog>
+
+<script src="data/sources.js"></script>
+<script src="data/study.js"></script>
+<script src="data/versions.js"></script>
+<script src="data/kohli_edited.js"></script>
+<script src="js/common.js"></script>
+<script src="js/study.js"></script>
+<script src="js/edit.js"></script>
+<script src="js/search.js"></script>
+<script>
+(() => {
+  const audio = document.getElementById("listen-audio"), seek = document.getElementById("listen-seek");
+  const play = document.getElementById("listen-play"), follow = document.getElementById("listen-follow");
+  const status = document.getElementById("listen-status"), textBox = document.getElementById("text");
+  const time = document.getElementById("listen-time");
+  let cues = [], mapped = [], current = -1, sourceName = "";
+  const notesTab = document.getElementById("notes-tab"), picturesTab = document.getElementById("pictures-tab");
+  const pictureFolder = document.getElementById("picture-folder"), pictureChoice = document.getElementById("picture-choice"), pictureAssign = document.getElementById("picture-assign"), pictureRemove = document.getElementById("picture-remove");
+  const pictureSelection = document.getElementById("picture-selection"), pictureMessage = document.getElementById("picture-message"), pictureImage = document.getElementById("picture-image");
+  let selectedLine = null, displayedKey = null, imageUrl = null, pictureFiles = new Map(), assignments = {};
+  try { assignments = JSON.parse(localStorage.getItem("zafarnama-listen-picture-assignments") || "{}") || {}; } catch (_) {}
+  function selectTab(pictures) {
+    notesTab.setAttribute("aria-selected", String(!pictures)); picturesTab.setAttribute("aria-selected", String(pictures));
+    document.getElementById("notes-scroll").hidden = pictures; document.getElementById("picture-panel").hidden = !pictures;
+  }
+  notesTab.onclick = () => selectTab(false); picturesTab.onclick = () => selectTab(true);
+  function saveAssignments() {
+    try { localStorage.setItem("zafarnama-listen-picture-assignments", JSON.stringify(assignments)); return true; }
+    catch (_) { pictureMessage.textContent = "Could not save picture assignments in this browser."; return false; }
+  }
+  function lineKey(line) { return line.head != null ? "head:" + line.head : "stanza:" + line.id + ":" + line.line; }
+  function showPicture(file, key) {
+    if (imageUrl) URL.revokeObjectURL(imageUrl);
+    imageUrl = URL.createObjectURL(file); displayedKey = key; pictureImage.src = imageUrl; pictureImage.hidden = false;
+  }
+  function selectPictureLine(line) {
+    if (!line || (line.head == null && line.id == null)) return;
+    selectedLine = lineKey(line);
+    pictureSelection.textContent = line.head != null ? `Heading line ${line.head + 1}` : `Stanza ${line.id}, line ${line.line + 1}`;
+    const name = assignments[selectedLine], file = pictureFiles.get(name);
+    pictureChoice.disabled = !pictureFiles.size; pictureChoice.value = file ? name : "";
+    pictureAssign.disabled = !pictureChoice.value; pictureRemove.disabled = !name;
+    if (file) { showPicture(file, selectedLine); pictureMessage.textContent = `Assigned: ${name}`; }
+    else if (name) pictureMessage.textContent = `Assigned: ${name}. Open the pictures folder containing this file.`;
+    else pictureMessage.textContent = "No picture assigned to this line; the current picture stays visible.";
+  }
+  pictureFolder.onchange = () => {
+    const files = Array.from(pictureFolder.files).filter(file => file.type.startsWith("image/"));
+    pictureFiles = new Map(files.map(file => [file.webkitRelativePath.split("/").slice(1).join("/") || file.name, file]));
+    pictureChoice.replaceChildren(new Option("Choose a picture", ""));
+    [...pictureFiles.keys()].sort((a, b) => a.localeCompare(b)).forEach(name => pictureChoice.add(new Option(name, name)));
+    pictureChoice.disabled = !pictureFiles.size; pictureAssign.disabled = true;
+    if (selectedLine) {
+      const name = assignments[selectedLine], file = pictureFiles.get(name);
+      pictureChoice.value = file ? name : ""; pictureAssign.disabled = !pictureChoice.value;
+      if (file) { showPicture(file, selectedLine); pictureMessage.textContent = `Assigned: ${name}`; }
+      else pictureMessage.textContent = files.length ? `${files.length} pictures available. Choose one for this line.` : "No images found in the selected folder.";
+    } else pictureMessage.textContent = files.length ? `${files.length} pictures available. Click a line to assign one.` : "No images found in the selected folder.";
+  };
+  pictureChoice.onchange = () => { pictureAssign.disabled = !selectedLine || !pictureChoice.value; };
+  pictureAssign.onclick = () => {
+    const name = pictureChoice.value, file = pictureFiles.get(name); if (!selectedLine || !file) return;
+    assignments[selectedLine] = name;
+    const saved = saveAssignments(); pictureRemove.disabled = false; showPicture(file, selectedLine);
+    if (saved) pictureMessage.textContent = `Assigned: ${name}`;
+  };
+  pictureRemove.onclick = () => {
+    if (!selectedLine) return;
+    delete assignments[selectedLine]; const saved = saveAssignments(); pictureRemove.disabled = true; pictureChoice.value = ""; pictureAssign.disabled = true;
+    if (displayedKey === selectedLine) { if (imageUrl) URL.revokeObjectURL(imageUrl); imageUrl = null; displayedKey = null; pictureImage.removeAttribute("src"); pictureImage.hidden = true; }
+    if (saved) pictureMessage.textContent = "Picture assignment removed; the file remains in your folder.";
+  };
+  const normal = s => String(s || "").normalize("NFD").replace(/[\u0a3c\u0a70\u0a71\u0a02\u0a03]/g, "").replace(/[^\u0a05-\u0a39\u0a3e-\u0a4d]/g, "");
+  const similarity = (a, b) => {
+    if (!a || !b) return 0;
+    if (a === b) return 1;
+    const prev = Array.from({length: b.length + 1}, (_, i) => i);
+    for (let i = 1; i <= a.length; i++) { let diagonal = prev[0]; prev[0] = i; for (let j = 1; j <= b.length; j++) { const old = prev[j]; prev[j] = Math.min(prev[j] + 1, prev[j-1] + 1, diagonal + (a[i-1] === b[j-1] ? 0 : 1)); diagonal = old; } }
+    return 1 - prev[b.length] / Math.max(a.length, b.length);
+  };
+  const lines = [
+    ...STUDY.head.g.map((s, i) => ({head: i, text: normal(s)})),
+    ...STUDY.stanzas.flatMap(st => st.lines.map((line, i) => ({id: st.id, line: i, text: normal(line.map(t => t.g).join(" "))})))
+  ];
+  function loadCues(data, name) {
+    const raw = Array.isArray(data) ? data : data && data.cues;
+    if (!Array.isArray(raw)) throw new Error("Expected an array or an object with a cues array.");
+    const valid = raw.filter(c => c && Number.isFinite(Number(c.timestamp)) && Number(c.timestamp) >= 0 && (c.text || c.text2));
+    if (!valid.length) throw new Error("No cues with text and a valid timestamp were found.");
+    cues = valid.map(c => ({...c, timestamp: Number(c.timestamp)})).sort((a,b) => a.timestamp-b.timestamp);
+    let position = 0;
+    mapped = cues.map(c => {
+      const variants = [normal(c.text), normal(c.text2)].filter(Boolean);
+      let best = -1, score = 0;
+      // Search forward, allowing repeated cues on one line and small gaps in the text.
+      for (let j = position; j < Math.min(lines.length, position + 18); j++) {
+        const s = Math.max(...variants.map(v => similarity(v, lines[j].text)));
+        if (s > score) { score = s; best = j; }
+      }
+      if (best < 0 || score < 0.55) return null;
+      position = best;
+      return {...lines[best], score};
+    });
+    sourceName = name; current = -1; update(true);
+  }
+  function report() { const count = mapped.filter(Boolean).length; status.textContent = `${sourceName}: ${count} of ${cues.length} cues matched to dataset lines. Unmatched cues still play.`; }
+  function paint(scroll) {
+    textBox.querySelectorAll(".playback-line, .playback-stanza").forEach(el => el.classList.remove("playback-line", "playback-stanza"));
+    const match = mapped[current]; if (!match) return;
+    let row, target;
+    if (match.head != null) { row = textBox.querySelector(".head.g") || textBox.querySelector(".head"); target = row && row.querySelectorAll(".line")[match.head]; }
+    else { row = textBox.querySelector(`.stanza[data-id="${match.id}"]`); if (row) { row.classList.add("playback-stanza"); const bodies = row.querySelectorAll(".body"); bodies.forEach(body => body.querySelectorAll(":scope > .line")[match.line]?.classList.add("playback-line")); target = row.querySelector(".playback-line") || row; } }
+    if (target && match.head != null) target.classList.add("playback-line");
+    if (scroll && follow.checked && target) target.scrollIntoView({behavior: "smooth", block: "center"});
+  }
+  const format = n => Number.isFinite(n) ? `${Math.floor(n/60)}:${String(Math.floor(n%60)).padStart(2,"0")}` : "0:00";
+  function update(force = false) {
+    let lo = 0, hi = cues.length;
+    while (lo < hi) { const mid = (lo+hi) >> 1; if (cues[mid].timestamp <= audio.currentTime) lo = mid+1; else hi = mid; }
+    const next = lo-1;
+    if (next !== current || force) { current = next; paint(true); if (follow.checked && mapped[current]) { if (mapped[current].id != null) openStanza(mapped[current].id); selectPictureLine(mapped[current]); } }
+    time.textContent = `${format(audio.currentTime)} / ${format(audio.duration)}`;
+    seek.value = audio.duration ? Math.round(audio.currentTime / audio.duration * 1000) : 0;
+    if (cues.length) report();
+  }
+  play.addEventListener("click", async () => { if (audio.paused) { try { await audio.play(); } catch (e) { status.textContent = "Audio could not play: " + e.message; } } else audio.pause(); });
+  audio.addEventListener("play", () => play.textContent = "Pause");
+  audio.addEventListener("pause", () => play.textContent = "Play");
+  audio.addEventListener("timeupdate", () => update());
+  audio.addEventListener("loadedmetadata", () => update());
+  audio.addEventListener("seeked", () => update(true));
+  audio.addEventListener("error", () => status.textContent = "Could not load ../ZAFARNAMA.m4a.");
+  seek.addEventListener("input", () => { if (audio.duration) audio.currentTime = Number(seek.value) / 1000 * audio.duration; });
+  textBox.addEventListener("click", e => {
+    const line = e.target.closest(".body > .line, .head > .line");
+    if (!line || !textBox.contains(line)) return;
+    const row = line.closest(".stanza"), head = line.closest(".head");
+    const index = Array.from(line.parentElement.children).filter(el => el.classList.contains("line")).indexOf(line);
+    selectPictureLine(row ? {id: row.dataset.id, line: index} : {head: index});
+    const cueIndex = mapped.findIndex(m => m && (row ? String(m.id) === row.dataset.id && m.line === index : head && m.head === index));
+    if (cueIndex >= 0) audio.currentTime = cues[cueIndex].timestamp;
+    else status.textContent = "No matching cue for this line.";
+  });
+  document.addEventListener("keydown", e => {
+    if (e.code !== "Space" || e.repeat || e.altKey || e.ctrlKey || e.metaKey || e.target.closest("input, textarea, select, [contenteditable=true], button, a")) return;
+    e.preventDefault(); play.click();
+  });
+  const theme = document.getElementById("listen-theme");
+  try { theme.value = localStorage.getItem("zafarnama-listen-theme") || "shab"; } catch (_) {}
+  if (!theme.value) theme.value = "shab";
+  document.body.dataset.theme = theme.value;
+  theme.onchange = () => { document.body.dataset.theme = theme.value; try { localStorage.setItem("zafarnama-listen-theme", theme.value); } catch (_) {} };
+  follow.onchange = () => { if (follow.checked) { paint(true); if (mapped[current]) { if (mapped[current].id != null) openStanza(mapped[current].id); selectPictureLine(mapped[current]); } } };
+  document.getElementById("listen-meanings").onchange = e => document.body.classList.toggle("hide-meanings", !e.target.checked);
+  document.getElementById("listen-file").onchange = async e => { const file = e.target.files[0]; if (!file) return; try { loadCues(JSON.parse(await file.text()), file.name); } catch (err) { status.textContent = "Could not load cues: " + err.message; } e.target.value = ""; };
+  // The study page replaces its text when edition settings change.
+  new MutationObserver(() => paint(false)).observe(textBox, {childList: true});
+  fetch("../cues(4).json").then(r => { if (!r.ok) throw new Error(); return r.json(); }).then(data => loadCues(data, "cues(4).json")).catch(() => { status.textContent = "Choose a cues JSON file to enable follow-along. The bundled cues may require a local web server."; });
+})();
+</script>
+</body>
+</html>
