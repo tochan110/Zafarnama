@@ -64,6 +64,7 @@ body[data-theme="light"] #text .tk.nh, body[data-theme="light"] #text .sp.nh { c
 body.hide-meanings #text .mean { display: none; }
 #text::after { content: ""; display: block; height: 50vh; background: var(--paper); }
 #text .stanza:last-child { margin-bottom: 0; }
+#text .stanza:last-child::after { content: ""; display: block; width: 140px; height: 1px; margin: 24px auto 0; background: #c9b089; }
 #text .playback-line { background: var(--playback); border-radius: 3px; box-shadow: 0 0 0 3px var(--playback); }
 #text .playback-stanza { box-shadow: inset 3px 0 0 var(--gold); }
 .mobile-actions, .mobile-panel-close { display: none; }
@@ -91,6 +92,7 @@ body.hide-meanings #text .mean { display: none; }
   #text .stanza { padding-left: 30px; padding-right: 30px; }
   #text .body.g .line { font-size: clamp(20px, 5.4vw, 26px); }
   #text .body.f .line { font-size: clamp(20px, 5.4vw, 25px); }
+  #text .text-control-source, #text .text-control-translations { display: none !important; }
   #text .head { padding-left: 20px; padding-right: 20px; }
   .settings-dialog { max-width: calc(100vw - 24px); max-height: 80dvh; }
 }
@@ -106,7 +108,7 @@ body.hide-meanings #text .mean { display: none; }
   <label class="toggle"><input id="listen-follow" type="checkbox" checked> Follow</label>
   <label class="toggle"><input id="listen-meanings" type="checkbox" checked> Teeka / translations</label>
   <label for="listen-theme">Theme</label><select id="listen-theme" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="classic">Dark with light center</option></select>
-  <div class="mobile-actions"><button type="button" id="mobile-dictionary">Search &amp; Dictionary</button><button type="button" id="mobile-pictures">Pictures</button></div>
+  <div class="mobile-actions"><button type="button" id="mobile-dictionary">Search &amp; Dictionary</button><button type="button" id="mobile-pictures">Pictures</button><button type="button" id="mobile-text-settings" aria-haspopup="dialog" aria-controls="text-settings-dialog">Main text</button><button type="button" id="mobile-translation-settings" aria-haspopup="dialog" aria-controls="translation-settings-dialog">Translations</button></div>
   </div>
   <div class="listen-credit">Bhai Saudagar Singh | Youtube Channel: SARBLOH ⚔️, @ਸਰਬਲੋਹ <a href="https://youtu.be/vg0OF1LoaLw" target="_blank" rel="noopener noreferrer" aria-label="Open the YouTube video">↗</a></div>
   <span id="listen-status" role="status"></span>
@@ -190,6 +192,8 @@ body.hide-meanings #text .mean { display: none; }
   }
   document.getElementById("mobile-dictionary").onclick = () => mobilePanel("left");
   document.getElementById("mobile-pictures").onclick = () => mobilePanel("right");
+  document.getElementById("mobile-text-settings").onclick = () => document.getElementById("text-settings-dialog").showModal();
+  document.getElementById("mobile-translation-settings").onclick = () => document.getElementById("translation-settings-dialog").showModal();
   document.querySelectorAll("[data-close-panel]").forEach(button => button.onclick = () => document.getElementById(button.dataset.closePanel).classList.remove("mobile-open"));
   textBox.addEventListener("click", e => { if (e.target.closest(".w")) mobilePanel("left"); });
 
