@@ -68,14 +68,18 @@ body.hide-meanings #text .mean { display: none; }
 #text .playback-line { background: var(--playback); border-radius: 3px; box-shadow: 0 0 0 3px var(--playback); }
 #text .playback-stanza { box-shadow: inset 3px 0 0 var(--gold); }
 .mobile-actions, .mobile-panel-close { display: none; }
+.mobile-quick-controls { display: none; }
 .extra-controls { display: contents; }
 @media (max-width: 700px) {
   html, body { height: 100%; height: 100dvh; }
-  #listen-bar { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; gap: 8px; padding: 8px 10px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; }
+  #listen-bar { display: grid; grid-template-columns: auto auto minmax(22px, 1fr) auto minmax(42px, 54px) minmax(52px, 68px); gap: 4px; padding: 8px 6px max(8px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); border-bottom: 0; }
   #listen-bar button { min-height: 42px; }
+  #listen-bar > button { padding: 6px; font-size: 11px; }
   #listen-bar input[type=range] { width: 100%; min-width: 0; margin: 0; }
   #listen-time { font-size: 11px; white-space: nowrap; }
   #mobile-settings { display: block; margin: 0; align-self: center; }
+  .mobile-quick-controls { display: contents; }
+  .mobile-quick-controls select { width: 100%; min-width: 0; min-height: 42px; padding: 4px 1px !important; font-size: 10px !important; }
   .extra-controls { display: none; grid-column: 1 / -1; grid-row: 3; flex-wrap: wrap; gap: 7px; align-items: center; }
   .extra-controls.is-open { display: flex; }
   .listen-credit { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
@@ -104,6 +108,10 @@ body.hide-meanings #text .mean { display: none; }
   <span id="listen-time">0:00 / 0:00</span>
   <input id="listen-seek" type="range" min="0" max="1000" value="0" aria-label="Audio position">
   <button id="mobile-settings" class="mobile-panel-close" type="button" aria-expanded="false" aria-controls="extra-controls">Settings</button>
+  <div class="mobile-quick-controls">
+    <select id="mobile-theme" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="classic">Dark with light center</option></select>
+    <select id="mobile-script" aria-label="Main text language"><option value="g">Gurmukhi</option><option value="f">Persian</option></select>
+  </div>
   <div class="extra-controls" id="extra-controls">
   <label class="toggle"><input id="listen-follow" type="checkbox" checked> Follow</label>
   <label class="toggle"><input id="listen-meanings" type="checkbox" checked> Teeka / translations</label>
@@ -324,7 +332,14 @@ body.hide-meanings #text .mean { display: none; }
   try { theme.value = localStorage.getItem("zafarnama-simple-listener-theme") || "classic"; } catch (_) {}
   if (!theme.value) theme.value = "classic";
   document.body.dataset.theme = theme.value;
-  theme.onchange = () => { document.body.dataset.theme = theme.value; try { localStorage.setItem("zafarnama-simple-listener-theme", theme.value); } catch (_) {} };
+  const mobileTheme = document.getElementById("mobile-theme"), mobileScript = document.getElementById("mobile-script");
+  const syncMobileScript = () => { mobileScript.value = state.script; };
+  mobileTheme.value = theme.value;
+  syncMobileScript();
+  theme.onchange = () => { document.body.dataset.theme = theme.value; mobileTheme.value = theme.value; try { localStorage.setItem("zafarnama-simple-listener-theme", theme.value); } catch (_) {} };
+  mobileTheme.onchange = () => { theme.value = mobileTheme.value; theme.onchange(); };
+  mobileScript.onchange = () => { state.show = "one"; setVersion(lastVersionByScript[mobileScript.value]); };
+  new MutationObserver(syncMobileScript).observe(document.getElementById("text-settings"), {childList: true});
   follow.onchange = () => { if (follow.checked) { paint(true); if (mapped[current]) { if (mapped[current].id != null) openStanza(mapped[current].id); selectPictureLine(mapped[current]); } } };
   document.getElementById("listen-meanings").onchange = e => document.body.classList.toggle("hide-meanings", !e.target.checked);
   // The study page replaces its text when edition settings change.
