@@ -68,6 +68,7 @@ body.hide-meanings #text .mean { display: none; }
 #text .playback-line { background: var(--playback); border-radius: 3px; box-shadow: 0 0 0 3px var(--playback); }
 #text .playback-stanza { box-shadow: inset 3px 0 0 var(--gold); }
 .mobile-actions, .mobile-panel-close { display: none; }
+.desktop-settings { display: contents; }
 .mobile-quick-controls { display: none; }
 .extra-controls { display: contents; }
 @media (max-width: 700px) {
@@ -85,6 +86,7 @@ body.hide-meanings #text .mean { display: none; }
   .listen-credit { grid-column: 1 / -1; grid-row: 2; margin-top: 0; }
   #listen-status { grid-column: 1 / -1; }
   .mobile-actions { display: flex; flex-wrap: wrap; gap: 7px; }
+  .desktop-settings { display: none; }
   .mobile-actions button, .mobile-panel-close { color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 4px; min-height: 38px; padding: 6px 13px; font: 12px var(--ui); }
   #app { order: -1; width: 100%; min-height: 0; }
   #app > .gutter-x { display: none; }
@@ -116,6 +118,7 @@ body.hide-meanings #text .mean { display: none; }
   <label class="toggle"><input id="listen-follow" type="checkbox" checked> Follow</label>
   <label class="toggle"><input id="listen-meanings" type="checkbox" checked> Teeka / translations</label>
   <label for="listen-theme">Theme</label><select id="listen-theme" aria-label="Theme"><option value="dark">Dark</option><option value="light">Light</option><option value="classic">Dark with light center</option></select>
+  <div class="desktop-settings"><button id="desktop-text-settings" type="button" aria-haspopup="dialog" aria-controls="text-settings-dialog">Main text</button><button id="desktop-translation-settings" type="button" aria-haspopup="dialog" aria-controls="translation-settings-dialog">Translations / teeka</button></div>
   <div class="mobile-actions"><button type="button" id="mobile-dictionary">Search &amp; Dictionary</button><button type="button" id="mobile-pictures">Pictures</button><button type="button" id="mobile-text-settings" aria-haspopup="dialog" aria-controls="text-settings-dialog">Main text</button><button type="button" id="mobile-translation-settings" aria-haspopup="dialog" aria-controls="translation-settings-dialog">Translations</button></div>
   </div>
   <div class="listen-credit">Bhai Saudagar Singh | Youtube Channel: SARBLOH ⚔️, @ਸਰਬਲੋਹ <a href="https://youtu.be/vg0OF1LoaLw" target="_blank" rel="noopener noreferrer" aria-label="Open the YouTube video">↗</a></div>
@@ -182,7 +185,29 @@ body.hide-meanings #text .mean { display: none; }
 <script src="data/kohli_edited.js"></script>
 <script src="js/common.js"></script>
 <script src="js/study.js"></script>
-<script>state.tr = ["KOHLI_EDITED"]; renderTranslationSettings(); renderMeanings();</script>
+<script>
+// URL options override saved settings for this opening; without them the listener uses its usual defaults.
+const listenerParams = new URLSearchParams(location.search);
+state.tr = ["KOHLI_EDITED"];
+if (listenerParams.has("translations")) {
+  const requested = listenerParams.get("translations").split(",").map(id => id.trim().toUpperCase()).filter(Boolean).map(id => id === "COMBINED" || id === "COMBINED_TRANSLATION" ? "KOHLI_EDITED" : id);
+  const selected = requested.filter(id => TRANSLATORS.includes(id));
+  if (selected.length || requested.length === 0 || (requested.length === 1 && requested[0] === "NONE")) state.tr = selected;
+}
+const urlShow = listenerParams.get("show");
+if (["one", "pair", "all"].includes(urlShow)) state.show = urlShow;
+const urlScript = (listenerParams.get("script") || "").toLowerCase();
+const urlEdition = listenerParams.get("edition");
+const requestedEdition = EDITIONS.find(ed => ed.id === urlEdition) ||
+  (urlScript === "gurmukhi" || urlScript === "g" ? EDITIONS.find(ed => ed.script === "g") :
+   urlScript === "persian" || urlScript === "f" ? EDITIONS.find(ed => ed.script === "f") : null);
+if (requestedEdition) {
+  state.ver = requestedEdition.id; state.script = requestedEdition.script;
+  lastVersionByScript[requestedEdition.script] = requestedEdition.id;
+  if (state.active != null && !requestedEdition.couplets.some(c => c.noteId === state.active)) state.active = null;
+}
+renderTextSettings(); renderText(); renderTranslationSettings(); renderMeanings();
+</script>
 <script src="js/edit.js"></script>
 <script src="js/search.js"></script>
 <script>
@@ -202,6 +227,8 @@ body.hide-meanings #text .mean { display: none; }
   document.getElementById("mobile-pictures").onclick = () => mobilePanel("right");
   document.getElementById("mobile-text-settings").onclick = () => document.getElementById("text-settings-dialog").showModal();
   document.getElementById("mobile-translation-settings").onclick = () => document.getElementById("translation-settings-dialog").showModal();
+  document.getElementById("desktop-text-settings").onclick = () => document.getElementById("text-settings-dialog").showModal();
+  document.getElementById("desktop-translation-settings").onclick = () => document.getElementById("translation-settings-dialog").showModal();
   document.querySelectorAll("[data-close-panel]").forEach(button => button.onclick = () => document.getElementById(button.dataset.closePanel).classList.remove("mobile-open"));
   textBox.addEventListener("click", e => { if (e.target.closest(".w")) mobilePanel("left"); });
 
@@ -330,6 +357,7 @@ body.hide-meanings #text .mean { display: none; }
   });
   const theme = document.getElementById("listen-theme");
   try { theme.value = localStorage.getItem("zafarnama-simple-listener-theme") || "classic"; } catch (_) {}
+  if (["dark", "light", "classic"].includes(listenerParams.get("theme"))) theme.value = listenerParams.get("theme");
   if (!theme.value) theme.value = "classic";
   document.body.dataset.theme = theme.value;
   const mobileTheme = document.getElementById("mobile-theme"), mobileScript = document.getElementById("mobile-script");
@@ -342,6 +370,11 @@ body.hide-meanings #text .mean { display: none; }
   new MutationObserver(syncMobileScript).observe(document.getElementById("text-settings"), {childList: true});
   follow.onchange = () => { if (follow.checked) { paint(true); if (mapped[current]) { if (mapped[current].id != null) openStanza(mapped[current].id); selectPictureLine(mapped[current]); } } };
   document.getElementById("listen-meanings").onchange = e => document.body.classList.toggle("hide-meanings", !e.target.checked);
+  if (["0", "1"].includes(listenerParams.get("follow"))) follow.checked = listenerParams.get("follow") === "1";
+  if (["0", "1"].includes(listenerParams.get("meanings"))) {
+    const meanings = document.getElementById("listen-meanings");
+    meanings.checked = listenerParams.get("meanings") === "1"; meanings.onchange({target: meanings});
+  }
   // The study page replaces its text when edition settings change.
   new MutationObserver(() => paint(false)).observe(textBox, {childList: true});
   loadCues(JSON.parse(document.getElementById("embedded-cues").textContent), "cues(4).json");
